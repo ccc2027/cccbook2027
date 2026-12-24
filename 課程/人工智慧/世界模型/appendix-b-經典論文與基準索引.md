@@ -38,6 +38,10 @@
 | 2024 | Assran 等人, *I-JEPA*（CVPR） | 影像層級非生成預測，跳過像素重建 |
 | 2024 | Bardes 等人, *V-JEPA*（arXiv） | 影片 JEPA：特徵空間預測運動與交互 |
 | 2024 | META / LeCun 團隊, *V-JEPA 2*（arXiv） | 大規模預訓練 + 機器人零樣本規劃的非生成世界模型 |
+| 2024 | Zhou 等人, *DINO-WM*（arXiv / ICML 2025） | 凍結 DINOv2 特徵 + 動作條件預測器的零樣本規劃 |
+| 2025 | PLDM 團隊, *Learning from Reward-Free Offline Data*（arXiv） | 無 reward 離線軌跡上的 JEPA 潛在動力學規劃 |
+| 2025 | Balestriero & LeCun, *LeJEPA*（arXiv） | 各向同性高斯與 SIGReg 的防崩塌理論 |
+| 2025 | Meta FAIR, *JEPA-WM*（arXiv） | 系統化比較 JEPA 世界模型的規劃設計選項 |
 | 2022 | Grill 等人, *BYOL*（NeurIPS 2020 收錄） | EMA 目標網路防崩塌的經典機制 |
 
 ## B.4 生成式 Token 自回歷
@@ -54,6 +58,11 @@
 | 2024 | Valevski 等人, *GameNGen*（Google，arXiv） | 擴散式即時遊戲引擎（DOOM） |
 | 2024 | Decart & Etched, *Oasis*（開源） | 即時可玩 Minecraft 的 token 世界模型 |
 | 2024 | OpenAI, *Sora*（技術報告） | 影片擴散 transformer 展示的「世界模擬器」主張與爭議 |
+| 2025 | Google DeepMind, *Genie 3*（技術部落格） | 720p/24fps 即時互動世界模型，數分鐘一致性 |
+| 2025 | Hafner 等人, *Dreamer 4*（arXiv） | 純離線資料的想像訓練，於 Minecraft 取得鑽石 |
+| 2025 | NVIDIA, *Cosmos*（arXiv / 開源） | 面向物理 AI 的世界基礎模型：Predict / Transfer / Reason |
+| 2025 | World Labs, *RTFM / Marble* | 即時新視角渲染與可保存、可編輯的 3D 世界 |
+| 2025 | OpenAI / Google DeepMind, *Sora 2 / Veo 3* | 生成式影片模型作為隱式世界模型的能力與侷限 |
 
 ## B.5 擴散／流匹配
 
