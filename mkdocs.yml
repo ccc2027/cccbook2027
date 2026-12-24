@@ -1,16 +1,14 @@
 site_name: ccc 個人百科全書
-site_url: https://cccbook.github.io/cccbook2026/
-repo_url: https://github.com/cccbook/cccbook2026
+site_url: https://ccc2027.github.io/cccbook2027/
+repo_url: https://github.com/ccc2027/cccbook2027
 edit_uri: blob/main/
+
 site_description: 用 AI 寫的個人百科全書，AI 生成，未驗證，閱讀時請留意。
 
-docs_dir: docs
+docs_dir: 課程
 site_dir: site
 
 exclude_docs: |
-  /_more/bak/
-  /_more/todo.md
-  /_more/format0.sh
   **/todo.md
   **/prompts.md
   **/prompt.md
