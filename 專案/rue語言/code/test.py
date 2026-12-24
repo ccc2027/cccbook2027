@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """執行 code/ 裡的全部範例，逐行比對註解裡寫的預期輸出。
 
+本書固定使用 rue v0.118（提交 3d1be12）。在 rue 專案裡切換並建置：
+    git checkout 3d1be12 && cargo build --release
+
 用法（在 code/ 資料夾裡）：
     python3 test.py                      全部
     python3 test.py 03.1 09              只跑這幾篇或這幾章
@@ -19,6 +22,7 @@
 import argparse, concurrent.futures as cf, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
+VERSION, COMMIT = "0.118.0", "3d1be12"      # 本書使用的 rue 版本
 HERE = Path(__file__).resolve().parent
 
 
@@ -146,7 +150,10 @@ def main():
              and (not a.prefix or any(p.parent.name.startswith(x) for x in a.prefix))]
     if not files:
         sys.exit("沒有符合的範例。")
-    print(call(["ruec", "version"], env, 60)[1].strip())
+    version = call(["ruec", "version"], env, 60)[1].strip()
+    print(version)
+    if VERSION not in version.split():
+        print(f"注意：本書使用 rue {VERSION}（git checkout {COMMIT}），其他版本的結果可能不同。")
     if not native:
         print("不測試執行檔（沒有 C 編譯器，或指定了 --no-native）")
 

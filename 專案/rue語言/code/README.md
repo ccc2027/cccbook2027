@@ -2,7 +2,7 @@
 
 這個資料夾是《[Rue 語言：從型別論到可以證明的作業系統與電路](../README.md)》的範例程式。每一篇文章有一個同號的資料夾，例如 [3.2](../03.2-依賴型別把長度寫進型別.md) 的程式都在 [03.2](03.2) 裡。每個檔案都可以單獨執行，文章裡「接續上例」的片段已經合併好。
 
-> 測試版本：rue v0.118，提交 `3d1be12`（2026 年 12 月 24 日）。
+> 本書固定使用 rue v0.118，提交 `3d1be12`（2026 年 12 月 24 日）。全部範例都用這一版測試。
 
 ## 準備
 
@@ -11,12 +11,13 @@
 ```bash
 git clone https://github.com/ccc2027/rue
 cd rue
+git checkout 3d1be12          # v0.118，本書使用的版本
 cargo build --release
 export PATH="$PWD/target/release:$PATH"
 export RUE_PATH="$PWD/lib"
 ```
 
-rue 還在快速改動。如果新版跑不過，可以先用 `git checkout 3d1be12` 回到測試時的版本再建置。
+`ruec version` 應該印出 `ruec 0.118.0`。rue 還在快速改動，換成其他版本時，有些範例可能需要修改。
 
 ## 執行一個範例
 
