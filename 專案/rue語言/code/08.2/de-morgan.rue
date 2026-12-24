@@ -1,0 +1,12 @@
+-- 8.2 1960年DPLL的源頭到可檢查的SAT證書
+-- 布林恆等式
+-- 檢查：ruec check 08.2/de-morgan.rue（通過時只印出 ok，表示證明成立）
+
+import Std.BitBlast
+open Sat
+
+@[reducible] def v (n : Nat) : BExp := .var n
+
+theorem de_morgan :
+    ∀ a, evalB a (.not (.and (v 0) (v 1))) = evalB a (.or (.not (v 0)) (.not (v 1))) := by
+  bool_decide

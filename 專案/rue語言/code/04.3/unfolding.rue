@@ -1,0 +1,7 @@
+-- 4.3 定義預設不展開
+-- 寫明 `unfolding` 就通過
+-- 檢查：ruec check 04.3/unfolding.rue（通過時只印出 ok，表示證明成立）
+
+def f (n : Nat) : Nat := n + 1
+
+theorem f_three : f 3 = 4 unfolding f := rfl

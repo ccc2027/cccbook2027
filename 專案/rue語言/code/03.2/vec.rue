@@ -1,0 +1,32 @@
+-- 3.2 依賴型別把長度寫進型別
+-- 長度寫在型別裡的向量
+-- 執行：ruec run 03.2/vec.rue
+
+inductive Vec (α : Type) : Nat → Type where
+  | nil  : Vec α 0
+  | cons : α → Vec α n → Vec α (n + 1)
+
+def Vec.head {α : Type} {n : Nat} : Vec α (n + 1) → α
+  | .cons x _ => x
+
+def Vec.toList {α : Type} {n : Nat} : Vec α n → List α
+  | .nil => []
+  | .cons a v => a :: v.toList
+
+def v3 : Vec Nat 3 := .cons 10 (.cons 20 (.cons 30 .nil))
+
+#eval v3.head
+#eval v3.toList
+-- expect: 10
+-- expect: [10, 20, 30]
+
+def Vec.zip {α β : Type} : {n : Nat} → Vec α n → Vec β n → Vec (α × β) n
+  | _, .nil, .nil => .nil
+  | _, .cons a v, .cons b w => .cons (a, b) (Vec.zip v w)
+
+def Vec.map {α β : Type} {n : Nat} (f : α → β) : Vec α n → Vec β n
+  | .nil => .nil
+  | .cons a v => .cons (f a) (v.map f)
+
+#eval (v3.zip (v3.map (fun x => x + 1))).toList
+-- expect: [(10, 11), (20, 21), (30, 31)]

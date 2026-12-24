@@ -1,0 +1,18 @@
+-- 7.3 巨集與用Rue寫的tactic
+-- 自訂運算子與記法
+-- 執行：ruec run 07.3/notation.rue
+
+def dist (a b : Nat) : Nat := (a - b) + (b - a)
+
+infixl:65 " ⊕ " => dist
+
+#eval 2 ⊕ 5
+#eval 2 ⊕ 5 ⊕ 10
+-- expect: 3
+-- expect: 7
+
+-- 以運算元的式子定義
+notation:65 a " ⊞ " b => a * 10 + b
+
+#eval 4 ⊞ 2
+-- expect: 42

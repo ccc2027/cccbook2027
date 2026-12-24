@@ -1,0 +1,8 @@
+-- 9.1 2018年量化型別論與抹除
+-- 線性變數在每個分支都要用到
+-- 應該被拒絕：ruec check 09.1/reject-branch.rue
+
+def pick (1 x : Nat) (b : Bool) : Nat := if b then x else x
+
+def lose (1 x : Nat) (b : Bool) : Nat := if b then x else 0
+-- error: the linear `x` is used more than once, or passed to an unrestricted argument

@@ -1,0 +1,16 @@
+-- 3.3 類別與do記法
+-- 雜湊表計數
+-- 執行：ruec run 03.3/word-count.rue
+
+import Std.HashMap
+
+def count (ws : List String) : HashMap String Nat := Id.run do
+  let mut m := HashMap.empty
+  for w in ws do
+    m := m.insert w (m.findD w 0 + 1)
+  return m
+
+#eval (count ["a", "b", "a", "c", "a"]).findD "a" 0
+#eval (count ["a", "b", "a", "c", "a"]).size
+-- expect: 3
+-- expect: 3

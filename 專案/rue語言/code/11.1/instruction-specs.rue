@@ -1,0 +1,21 @@
+-- 11.1 2010年RISC-V與可執行的指令集規格
+-- 指令的定理
+-- 檢查：ruec check 11.1/instruction-specs.rue（通過時只印出 ok，表示證明成立）
+
+import Models.RiscV
+
+open RiscV
+
+example (s : State) : s.reg 0 = 0 := reg_zero s
+
+-- 寫入 x0 之後，讀出來還是 0
+example (s : State) (v : Nat) : (s.setReg 0 v).reg 0 = 0 := setReg_zero s 0 v
+
+-- addi 的完整效果：改一個暫存器，程式計數器加 4，其他都不動
+example (s : State) (rd rs1 i : Nat) :
+    execute s (.opimm .add rd rs1 i) = { s.setReg rd (add (s.reg rs1) i) with pc := add s.pc 4 } :=
+  execute_addi s rd rs1 i
+
+-- 無號除法與餘數的關係，由手冊規定，在模型裡得到證明
+example (a b : Nat) (hb : b ≠ 0) : b * mulop .divu a b + mulop .remu a b = a :=
+  divu_remu a b hb

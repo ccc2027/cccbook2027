@@ -1,0 +1,22 @@
+-- 6.2 公理商型別與古典邏輯
+-- 商型別：只看奇偶
+-- 執行：ruec run 06.2/parity.rue
+
+abbrev SameParity (a b : Nat) : Prop := a % 2 = b % 2
+
+abbrev Parity : Type := Quot SameParity
+
+def Parity.of (n : Nat) : Parity := Quot.mk SameParity n
+
+-- 要從商型別算出東西，必須證明結果和代表元無關
+def Parity.isEven (p : Parity) : Bool :=
+  Quot.lift (fun n => n % 2 == 0)
+    (fun _ _ h => congrArg (fun (m : Nat) => m == 0) h) p
+
+-- 1 與 3 在這個型別裡相等
+theorem one_three : Parity.of 1 = Parity.of 3 unfolding Parity.of := Quot.sound rfl
+
+#eval (Parity.of 7).isEven
+#eval (Parity.of 10).isEven
+-- expect: false
+-- expect: true

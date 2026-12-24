@@ -1,0 +1,9 @@
+-- 1.2 1934年到1984年命題即型別的發現
+-- 函數合成，和三段論是同一件事
+-- 執行：ruec run 01.2/compose.rue
+
+def compose (f : Nat → Nat) (g : Nat → Nat) : Nat → Nat :=
+  fun x => g (f x)
+
+#eval compose (fun x => x + 1) (fun x => x * 10) 4
+-- expect: 50

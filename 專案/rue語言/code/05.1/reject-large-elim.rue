@@ -1,0 +1,9 @@
+-- 5.1 宇宙與Prop避開1972年的吉拉德悖論
+-- 不能從「或」的證明算出資料
+-- 應該被拒絕：ruec check 05.1/reject-large-elim.rue
+
+def whichSide (p q : Prop) (h : p ∨ q) : Nat :=
+  match h with
+  | .inl _ => 0
+  | .inr _ => 1
+-- error: only eliminates into `Prop`

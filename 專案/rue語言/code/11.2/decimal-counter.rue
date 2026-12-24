@@ -1,0 +1,42 @@
+-- 11.2 2009年seL4與精化
+-- 兩位數計數器精化自然數計數器
+-- 執行：ruec run 11.2/decimal-counter.rue
+
+import Std.Refine
+import Std.Arith
+
+open Refine
+
+/-- 規格：一個數，每次加一 -/
+def spec : System Nat Unit := ⟨fun n => n = 0, fun n _ m => m = n + 1⟩
+
+/-- 實作：（十位以上，個位） -/
+def tick (p : Nat × Nat) : Nat × Nat :=
+  if p.2 = 9 then (p.1 + 1, 0) else (p.1, p.2 + 1)
+
+def impl : System (Nat × Nat) Unit := ⟨fun p => p = (0, 0), fun p _ q => q = tick p⟩
+
+/-- 抽象函數：具體狀態代表哪個數 -/
+def value (p : Nat × Nat) : Nat := 10 * p.1 + p.2
+
+theorem impl_refines_spec : Refines impl spec := by
+  apply mapping_refines value
+  · intro a h            -- 初始狀態對得上
+    unfold impl at h
+    subst h
+    unfold spec value
+    rfl
+  · intro a e a' h       -- 每一步對得上
+    unfold impl at h
+    subst h
+    unfold spec value tick
+    by_cases h9 : a.2 = 9
+    · rw [if_pos h9]
+      show 10 * (a.1 + 1) + 0 = 10 * a.1 + a.2 + 1
+      omega
+    · rw [if_neg h9]
+      show 10 * a.1 + (a.2 + 1) = 10 * a.1 + a.2 + 1
+      omega
+
+#eval value (tick (tick (3, 8)))
+-- expect: 40

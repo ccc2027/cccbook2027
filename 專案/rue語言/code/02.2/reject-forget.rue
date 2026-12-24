@@ -1,0 +1,6 @@
+-- 2.2 1987年線性邏輯到2015年Rust的所有權
+-- 次數 1 的參數不能不用
+-- 應該被拒絕：ruec check 02.2/reject-forget.rue
+
+def forget (1 x : Nat) : Nat := 0
+-- error: the linear `x` is never used

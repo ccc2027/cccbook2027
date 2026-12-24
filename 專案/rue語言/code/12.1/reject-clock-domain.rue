@@ -1,0 +1,14 @@
+-- 12.1 1984年muFP到Clash電路就是函數
+-- 不同時脈的訊號不能直接相加
+-- 應該被拒絕：ruec check 12.1/reject-clock-domain.rue
+
+import Std.Hw
+
+def fast : Domain := .mk "fast"
+def slow : Domain := .mk "slow"
+
+def a : Signal fast Nat := ⟨fun t => t⟩
+def b : Signal slow Nat := ⟨fun t => 10 * t⟩
+
+def bad : Signal fast Nat := Signal.map2 (fun x y => x + y) a b
+-- error: type mismatch

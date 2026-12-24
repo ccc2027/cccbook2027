@@ -1,0 +1,18 @@
+-- 3.2 依賴型別把長度寫進型別
+-- 接起兩個向量，長度相加
+-- 執行：ruec run 03.2/append.rue
+
+inductive Vec (α : Type) : Nat → Type where
+  | nil  : Vec α 0
+  | cons : α → Vec α n → Vec α (n + 1)
+
+def Vec.toList {α : Type} {n : Nat} : Vec α n → List α
+  | .nil => []
+  | .cons a v => a :: v.toList
+
+def Vec.append {α : Type} {n m : Nat} : Vec α n → Vec α m → Vec α (m + n)
+  | .nil, w => w
+  | .cons a v, w => .cons a (Vec.append v w)
+
+#eval (Vec.append (.cons 1 (.cons 2 .nil)) (.cons 3 .nil)).toList
+-- expect: [1, 2, 3]

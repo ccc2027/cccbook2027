@@ -1,0 +1,20 @@
+-- 8.3 1994年Pentium除法錯誤與位元向量證明
+-- 兩種 8 位元加法器完全相同
+-- 檢查：ruec check 08.3/adder.rue（通過時只印出 ok，表示證明成立）
+
+import Std.BvDecide
+
+theorem and_comm4 : ∀ x y : Bits 4, Bits.and x y = Bits.and y x := by bv_decide
+
+-- 全加器的另一種寫法：進位是 xy + (x ⊕ y)c
+def fa2 (x y c : Bool) : Bool × Bool :=
+  ((x != y) != c, (x && y) || ((x != y) && c))
+
+def add2 : List Bool → List Bool → Bool → List Bool
+  | x :: xs, y :: ys, c => (fa2 x y c).1 :: add2 xs ys (fa2 x y c).2
+  | _, _, _ => []
+
+-- 對所有的 8 位元輸入，兩種加法器完全相同
+theorem add2_correct :
+    ∀ x y : Bits 8, Bits.toList (Bits.add x y) = add2 (Bits.toList x) (Bits.toList y) false := by
+  bv_decide

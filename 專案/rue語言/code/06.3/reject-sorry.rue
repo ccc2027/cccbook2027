@@ -1,0 +1,9 @@
+-- 6.3 借用Lean的定理而不信任Lean
+-- 用 sorry 跳過證明的東西不能匯入
+-- 應該被拒絕：ruec check 06.3/reject-sorry.rue（需要安裝 Lean）
+-- needs: lean
+
+import Lean.Init.Prelude
+
+theorem bad : False := Lean.sorryAx False false
+-- error: `Lean.sorryAx` cannot be imported

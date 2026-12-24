@@ -1,0 +1,10 @@
+-- 6.1 獨立檢查器與德布魯因準則
+-- 名字叫 `sort_correct`，敘述卻只說長度不變
+-- 檢查：ruec check 06.1/sort-correct.rue（通過時只印出 ok，表示證明成立）
+
+import Std.Arith
+
+-- 看起來像是在說「sort 會排序」，其實只說長度不變
+def sort (xs : List Nat) : List Nat := xs
+
+theorem sort_correct (xs : List Nat) : (sort xs).length = xs.length unfolding sort := rfl

@@ -1,0 +1,7 @@
+-- 5.2 歸納型別與遞迴子
+-- 不符合嚴格正性的宣告
+-- 應該被拒絕：ruec check 05.2/reject-positivity.rue
+
+inductive Bad where
+  | mk (f : Bad → Nat)
+-- error: not strictly positive

@@ -1,0 +1,5 @@
+inductive Ph (α : Type) (n : Nat) : Type
+  | mk : α → Ph α n
+inductive T : Type
+  | leaf : T
+  | node : Ph T Bool.true → T

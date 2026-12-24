@@ -1,0 +1,6 @@
+-- 2.2 1987年線性邏輯到2015年Rust的所有權
+-- 次數 1 的值不能交給不限次數的參數
+-- 應該被拒絕：ruec check 02.2/reject-wrap.rue
+
+def wrap (1 x : Nat) : Nat × Nat := (x, 0)
+-- error: or passed to an unrestricted argument

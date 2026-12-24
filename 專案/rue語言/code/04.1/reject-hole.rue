@@ -1,0 +1,7 @@
+-- 4.1 從證明項到tactic
+-- 用 `?a` 留一個洞，看目標是什麼
+-- 應該被拒絕：ruec check 04.1/reject-hole.rue
+
+theorem both (p q : Prop) (hp : p) (h : p → q) : q ∧ p := ⟨?a, hp⟩
+-- error: unsolved goal ?a
+-- error: ⊢ q

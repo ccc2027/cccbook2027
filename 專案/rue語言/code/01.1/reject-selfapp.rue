@@ -1,0 +1,6 @@
+-- 1.1 1901年羅素悖論與型別論的誕生
+-- 自己套用自己 `x x`：型別系統擋下羅素悖論的那一類式子
+-- 應該被拒絕：ruec check 01.1/reject-selfapp.rue
+
+def selfApp := fun (x : Nat → Nat) => x x
+-- error: type mismatch

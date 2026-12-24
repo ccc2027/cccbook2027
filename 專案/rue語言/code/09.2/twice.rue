@@ -1,0 +1,12 @@
+-- 9.2 用Rue寫的後端
+-- 用來觀察後端每一步輸出的程式
+-- 執行：ruec run 09.2/twice.rue
+
+def len : List Nat → Nat
+  | [] => 0
+  | _ :: xs => len xs + 1
+
+def twice (xs : List Nat) : Nat := len xs + len xs
+
+def main : IO Unit := IO.println (toString (twice [10, 20, 30]))
+-- expect: 6

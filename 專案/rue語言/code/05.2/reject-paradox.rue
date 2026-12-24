@@ -1,0 +1,13 @@
+-- 5.2 歸納型別與遞迴子
+-- 如果第一個宣告可以通過，後面兩行就證明了 False
+-- 應該被拒絕：ruec check 05.2/reject-paradox.rue
+
+inductive Bad where
+  | mk (f : Bad → False)
+-- error: not strictly positive
+
+def not_bad (b : Bad) : False :=
+  match b with
+  | .mk f => f b
+
+theorem boom : False := not_bad (.mk not_bad)

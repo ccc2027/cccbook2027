@@ -1,0 +1,9 @@
+-- 7.3 巨集與用Rue寫的tactic
+-- 標準庫的 `fin_cases` 也是用 Rue 寫的
+-- 檢查：ruec check 07.3/fin-cases.rue（通過時只印出 ok，表示證明成立）
+
+import Std.Meta
+import Std.Arith
+
+theorem cube_mod (x : Nat) (h : x < 4) : x * x * x % 7 ≠ 4 := by
+  fin_cases h

@@ -1,0 +1,17 @@
+-- 4.3 定義預設不展開
+-- `def`、`abbrev` 與 `unfold` 的差別
+-- 檢查：ruec check 04.3/def-abbrev.rue（通過時只印出 ok，表示證明成立）
+
+-- def：要寫 unfolding 才展開
+def f (n : Nat) : Nat := n + 1
+
+-- abbrev：只是縮寫，永遠展開
+abbrev g (n : Nat) : Nat := n + 1
+
+theorem f_three : f 3 = 4 unfolding f := rfl
+theorem g_three : g 3 = 4 := rfl
+
+-- 在 tactic 裡用 unfold，效果和 unfolding 相同
+theorem f_three' : f 3 = 4 := by
+  unfold f
+  rfl

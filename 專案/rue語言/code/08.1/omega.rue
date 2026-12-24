@@ -1,0 +1,13 @@
+-- 8.1 1929年Presburger算術到omega
+-- 線性算術：不等式、減法、餘數與除法
+-- 檢查：ruec check 08.1/omega.rue（通過時只印出 ok，表示證明成立）
+
+import Std.Arith
+
+theorem gap (a b c : Nat) (h1 : a < b) (h2 : b < c) : a + 2 ≤ c := by omega
+
+theorem swap (a b : Nat) (h : b ≤ a) : a - b + b = a := by omega
+
+theorem parity (x : Nat) (h : x % 4 = 1) : (x + 3) % 4 = 0 := by omega
+
+theorem mono (x y : Nat) (h : x ≤ y) : x / 4 ≤ y / 4 := by omega

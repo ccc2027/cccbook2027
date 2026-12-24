@@ -1,0 +1,26 @@
+-- 13.2 自動微分與它的證明
+-- 符號微分、前向模式與反向模式
+-- 執行：ruec run 13.2/gradient.rue
+
+import Std.AD
+
+open AD
+
+-- f = x0 * x0 * x1 + 3 * x1
+def f : Expr := .add (.mul (.mul (.var 0) (.var 0)) (.var 1)) (.mul (.const 3) (.var 1))
+
+def env (i : Nat) : Int := if i == 0 then 2 else 5
+
+def main : IO Unit := do
+  -- 符號微分：得到新的式子
+  IO.println (toString (simp (deriv 0 f)))
+  IO.println (toString (simp (deriv 1 f)))
+  -- 前向模式：每個變數跑一次
+  IO.println (toString [(fwd env 0 f).dot, (fwd env 1 f).dot])
+  -- 反向模式：跑一次，全部都有
+  let g := grad env f
+  IO.println (toString [g 0, g 1])
+-- expect: (x0 + x0) * x1
+-- expect: (x0 * x0 + 3)
+-- expect: [20, 7]
+-- expect: [20, 7]

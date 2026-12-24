@@ -1,0 +1,10 @@
+-- 4.1 從證明項到tactic
+-- 直接寫證明項
+-- 檢查：ruec check 04.1/proof-terms.rue（通過時只印出 ok，表示證明成立）
+
+theorem modus (p q : Prop) (hp : p) (h : p → q) : q := h hp
+
+theorem both (p q : Prop) (hp : p) (h : p → q) : q ∧ p := ⟨h hp, hp⟩
+
+-- 存在：給一個例子，加上它符合條件的證明
+theorem exists_two : ∃ n : Nat, n + n = 4 := ⟨2, rfl⟩

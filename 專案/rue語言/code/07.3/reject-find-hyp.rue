@@ -1,0 +1,18 @@
+-- 7.3 巨集與用Rue寫的tactic
+-- 自己寫的 tactic 找不到假設時的錯誤訊息
+-- 應該被拒絕：ruec check 07.3/reject-find-hyp.rue
+
+import Std.Meta
+
+-- 找到型別與目標相同的假設，就回傳 exact；找不到就回報
+def findIt (g : Meta.Goal) : String :=
+  match g.hyps.find? (fun h => h.type.beq g.target) with
+  | some h => "exact " ++ h.name
+  | none => "fail \"沒有符合的假設\""
+
+theorem pick (p q r : Prop) (hp : p) (hq : q) (hr : r) : q := by
+  run_tac findIt
+
+theorem pick_bad (p q r : Prop) (hp : p) (hr : r) : q := by
+  run_tac findIt
+-- error: 沒有符合的假設

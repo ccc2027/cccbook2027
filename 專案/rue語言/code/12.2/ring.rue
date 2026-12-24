@@ -1,0 +1,40 @@
+-- 12.2 一份設計兩種解讀
+-- 一份設計，模擬與 Verilog 兩種解讀
+-- 執行：ruec run 12.2/ring.rue
+
+import Std.Hdl
+
+open Hdl
+
+def ring : Design :=
+  { nin := 1, init := [true, false, false],
+    step := fun s i =>
+      let at' := fun (k : Nat) => s.getD k (Bit.lit false)
+      let hold := i.getD 0 (Bit.lit false)
+      let rotated := [at' 2, at' 0, at' 1]
+      (muxN hold s rotated, s) }
+
+def main : IO Unit := do
+  -- 解讀一：在 Bool 上模擬五個週期，第三個週期按住
+  for l in ring.run [[false], [false], [true], [false], [false]] do
+    IO.println l
+  -- 解讀二：產生 SystemVerilog
+  IO.print (ring.circuit.verilog "ring")
+-- expect: 001
+-- expect: 010
+-- expect: 100
+-- expect: 100
+-- expect: 001
+-- expect: module ring(input clk, input rst, input [0:0] in, output [2:0] out);
+-- expect:   reg [2:0] r;
+-- expect:   assign out[0] = r[0];
+-- expect:   assign out[1] = r[1];
+-- expect:   assign out[2] = r[2];
+-- expect:   always @(posedge clk)
+-- expect:     if (rst) r <= 3'b001;
+-- expect:     else begin
+-- expect:       r[0] <= ((in[0] & r[0]) | ((~in[0]) & r[2]));
+-- expect:       r[1] <= ((in[0] & r[1]) | ((~in[0]) & r[0]));
+-- expect:       r[2] <= ((in[0] & r[2]) | ((~in[0]) & r[1]));
+-- expect:     end
+-- expect: endmodule

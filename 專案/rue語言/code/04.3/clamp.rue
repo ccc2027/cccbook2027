@@ -1,0 +1,28 @@
+-- 4.3 定義預設不展開
+-- 只靠介面定理使用 `clamp`，不看它的內容
+-- 執行：ruec run 04.3/clamp.rue
+
+import Std.Arith
+
+def clamp (lo hi x : Nat) : Nat :=
+  if x < lo then lo else if hi < x then hi else x
+
+-- 介面：三條定理說明 clamp 做什麼
+theorem clamp_ge (lo hi x : Nat) (h : lo ≤ hi) : lo ≤ clamp lo hi x := by
+  unfold clamp
+  split
+  · omega
+  · split <;> omega
+
+theorem clamp_le (lo hi x : Nat) (h : lo ≤ hi) : clamp lo hi x ≤ hi := by
+  unfold clamp
+  split
+  · omega
+  · split <;> omega
+
+-- 使用者：只用介面，完全不展開 clamp
+theorem clamp_range (x : Nat) : 3 ≤ clamp 3 9 x ∧ clamp 3 9 x ≤ 9 :=
+  ⟨clamp_ge 3 9 x (by decide), clamp_le 3 9 x (by decide)⟩
+
+#eval [0, 5, 100].map (clamp 3 9)
+-- expect: [3, 5, 9]

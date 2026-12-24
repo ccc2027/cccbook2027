@@ -1,0 +1,10 @@
+-- 4.2 歸納法就是遞迴
+-- 用 `induction` 證明 0 + n = n
+-- 檢查：ruec check 04.2/zero-add-induction.rue（通過時只印出 ok，表示證明成立）
+
+theorem zero_add_ind (n : Nat) : 0 + n = n := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    -- ih : 0 + k = k
+    rw [Nat.add_succ, ih]

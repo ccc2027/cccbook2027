@@ -1,0 +1,14 @@
+-- 9.1 2018年量化型別論與抹除
+-- 不標次數就通過
+-- 執行：ruec run 09.1/vec-head.rue
+
+inductive Vec (α : Type) : Nat → Type where
+  | nil  : Vec α 0
+  | cons : α → Vec α n → Vec α (n + 1)
+
+def head (v : Vec α (n + 1)) : α :=
+  match v with
+  | .cons x _ => x
+
+#eval head (Vec.cons 7 (Vec.cons 8 Vec.nil))
+-- expect: 7

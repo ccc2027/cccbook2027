@@ -1,0 +1,25 @@
+-- 3.3 類別與do記法
+-- 用 `do` 串接可能失敗的步驟
+-- 執行：ruec run 03.3/parse-age.rue
+
+def parseAge (s : String) : Except String Nat :=
+  match s.toNat? with
+  | none => .error s!"不是數字：{s}"
+  | some n => if n < 150 then .ok n else .error s!"太大了：{n}"
+
+def totalAge (a b : String) : Except String Nat := do
+  let x ← parseAge a
+  let y ← parseAge b
+  return x + y
+
+def report (r : Except String Nat) : String :=
+  match r with
+  | .ok n => s!"總和 {n}"
+  | .error e => s!"錯誤：{e}"
+
+#eval report (totalAge "20" "30")
+#eval report (totalAge "20" "abc")
+#eval report (totalAge "999" "abc")
+-- expect: "總和 50"
+-- expect: "錯誤：不是數字：abc"
+-- expect: "錯誤：太大了：999"

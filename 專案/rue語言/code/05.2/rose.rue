@@ -1,0 +1,12 @@
+-- 5.2 歸納型別與遞迴子
+-- 巢狀歸納型別
+-- 執行：ruec run 05.2/rose.rue
+
+inductive Rose where
+  | node (label : Nat) (children : List Rose)
+
+partial def Rose.total : Rose → Nat
+  | .node n cs => (cs.map Rose.total).foldl (· + ·) n
+
+#eval (Rose.node 1 [.node 2 [], .node 3 [.node 4 []]]).total
+-- expect: 10

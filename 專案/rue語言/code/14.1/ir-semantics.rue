@@ -1,0 +1,24 @@
+-- 14.1 2006年CompCert到2019年CakeML的驗證編譯器
+-- 中間語言的可執行語意
+-- 檢查：ruec check 14.1/ir-semantics.rue（通過時只印出 ok，表示證明成立）
+
+import Models.Ir
+
+open IrSem
+
+-- double n = case n of zero => 0 | succ m => double m + 2
+def double : Ir :=
+  .lam 0 (.cas (.var 0)
+    [([], .nat 0),
+     ([1], .prim .add [.app (.glob 0) (.var 1), .nat 2])])
+
+def call : Ir := .app (.glob 0) (.nat 5)
+
+theorem runs : evalN 40 [double] [] call = some (.nat 10) unfolding double call := rfl
+
+-- 燃料太少時，模型不下結論
+theorem short : evalN 3 [double] [] call = none unfolding double call := rfl
+
+-- 不管用多少燃料，只要有答案，就是 10
+example (v : Val) (h : Eval [double] [] call v) : v = .nat 10 unfolding Eval :=
+  eval_det h ⟨40, runs⟩

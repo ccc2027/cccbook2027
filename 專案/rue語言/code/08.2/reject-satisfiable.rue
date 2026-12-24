@@ -1,0 +1,10 @@
+-- 8.2 1960年DPLL的源頭到可檢查的SAT證書
+-- 公式有解時，回報找到的解
+-- 應該被拒絕：ruec check 08.2/reject-satisfiable.rue
+
+import Std.Sat
+open Sat
+
+theorem bogus : ∀ a, evalF a [[⟨0, true⟩, ⟨1, true⟩], [⟨0, false⟩]] = false := by
+  sat_decide
+-- error: the formula is satisfiable: 0 ↦ false, 1 ↦ true

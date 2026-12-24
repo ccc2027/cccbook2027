@@ -1,0 +1,27 @@
+-- 3.1 函數歸納型別與模式比對
+-- 二元搜尋樹與排序
+-- 執行：ruec run 03.1/tree-sort.rue
+
+inductive Tree (α : Type) where
+  | leaf
+  | node (l : Tree α) (x : α) (r : Tree α)
+
+namespace Tree
+
+def insert (x : Nat) : Tree Nat → Tree Nat
+  | .leaf => .node .leaf x .leaf
+  | .node l y r =>
+    if x < y then .node (insert x l) y r
+    else .node l y (insert x r)
+
+def toList {α : Type} : Tree α → List α
+  | .leaf => []
+  | .node l x r => l.toList ++ [x] ++ r.toList
+
+end Tree
+
+def sort (xs : List Nat) : List Nat :=
+  (xs.foldl (fun t x => t.insert x) Tree.leaf).toList
+
+#eval sort [5, 2, 8, 1, 9, 2]
+-- expect: [1, 2, 2, 5, 8, 9]
