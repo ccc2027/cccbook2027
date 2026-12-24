@@ -26,11 +26,11 @@ while IFS= read -r -d '' f; do
       "__CODE_BLOCK_" . $#codeblocks . "__"
     }gse;
 
-    # 2. 保護原本已經是 $`...`$ 的內容（避免重複包覆）
-    my @gh_math;
+    # 2. 正規化原本已經是 $`...`$ 的內容：去除內部前後空白，並標記以便後續補外側空格
     s{\$`([^`\n]+)`\$}{
-      push @gh_math, $&;
-      "__GH_MATH_" . $#gh_math . "__"
+      my $m = $1;
+      $m =~ s/^\s+|\s+$//g;
+      $m eq "" ? $& : "\x01`" . $m . "`\x02"
     }ge;
 
     # 3. 保護一般行內程式碼 (`...`)
@@ -82,7 +82,6 @@ while IFS= read -r -d '' f; do
 
     # 9. 還原保護內容
     s/__INLINE_CODE_(\d+)__/$inline_codes[$1]/ge;
-    s/__GH_MATH_(\d+)__/$gh_math[$1]/ge;
     s/__CODE_BLOCK_(\d+)__/$codeblocks[$1]/ge;
   ' "$f"
   echo "已處理: $f"
