@@ -26,7 +26,7 @@
       }
     });
   }
-  if (window.document$) document$.subscribe(init);
+  if (window.document $`) document`$ .subscribe(init);
   else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

@@ -22,7 +22,7 @@ Lean（2013 年起，de Moura 與 Selsam 的 Lean 4）以數學家為中心：el
 |---|---|---|
 | MIR | Mid-level IR，Rust 編譯器的中間表示；Rattle 的形式語義定義在 MIR 上 | 1.2、6.1 |
 | TCB | Trusted Computing Base，可信賴計算基：你必須相信正確、但無法由證明覆蓋的程式與假設 | 9.1–9.2、附錄 B |
-| Cubical | 立方型別理論：以立方 $\mathbb{I}$ 為基礎、使單價公理具備計算內容的型別論 | 3.1–3.2 |
+| Cubical | 立方型別理論：以立方 $`\mathbb{I}`$ 為基礎、使單價公理具備計算內容的型別論 | 3.1–3.2 |
 | Refinement | 精煉：後端輸出的機器碼行為是 MIR 行為的精煉（更粗但語義保留） | 6.1–6.2 |
 | Polonius | Rust 借用檢查的 Datalog 重構實驗（Niko Matsakis 等，2018 年起）；Rattle 借用檢查器的靈感來源 | 1.3 |
 | x86-TSO | Total Store Order：Sewell 等（2010）給 x86 多執行緒記憶體的公理化模型 | 6.3 |
@@ -125,7 +125,7 @@ flowchart LR
 
 ## 排版約定
 
-* 數學式採 GitHub 相容 LaTeX：行內式前後留空白（如 $\mathbb{I}$），獨立式用 `$$` 區塊。
+* 數學式採 GitHub 相容 LaTeX：行內式前後留空白（如 $`\mathbb{I}`$ ），獨立式用 `$$` 區塊。
 * 流程與架構圖採用 Mermaid。
 * 歷史事件標註年份（如 CompCert，Leroy 2009；RustBelt，Jung et al. POPL 2018；x86-TSO，Sewell et al. 2010）。
 * 引用 Rattle 官方文件之處，數據與限制描述以 2026 年 12 月公開版本為準。

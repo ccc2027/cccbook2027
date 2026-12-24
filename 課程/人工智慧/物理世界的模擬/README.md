@@ -125,6 +125,6 @@ flowchart LR
 
 ## 排版約定
 
-* 數學式採用 GitHub 相容 LaTeX：行內式前後留空白（如 $\nabla \cdot \mathbf{u} = 0$），獨立式使用 `$$` 區塊。
+* 數學式採用 GitHub 相容 LaTeX：行內式前後留空白（如 $`\nabla \cdot \mathbf{u} = 0`$ ），獨立式使用 `$$` 區塊。
 * 流程與架構圖採用 Mermaid。
 * 歷史事件標註年份（如 CFL 條件，1928；投影法，Chorin 1968；FNO，Li et al. 2021）。

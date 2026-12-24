@@ -6,11 +6,11 @@
 
 | 項目 | 設定 | 說明 |
 |---|---|---|
-| 觀測 | $64\times64$ RGB 影像 | 8 bit，取自 gym Atari / DMC wrapper |
+| 觀測 | $`64\times64`$ RGB 影像 | 8 bit，取自 gym Atari / DMC wrapper |
 | 動作 | 離散（Atari：18 鍵）或連續（DMC） | actor 輸出 OneHot／tanh-Gaussian |
 | 潛變數 | 離散，32 個分類變數 × 32 類 | straight-through 梯度（5.1 節同款技巧） |
-| 決定性狀態 | $h_t \in \mathbb{R}^{200}$ （GRU） | RSSM 的確定分量 |
-| 想像視界 | $H = 15$ ，漸增（1 → 15） | 13.2.3 節課程 |
+| 決定性狀態 | $`h_t \in \mathbb{R}^{200}`$ （GRU） | RSSM 的確定分量 |
+| 想像視界 | $`H = 15`$ ，漸增（1 → 15） | 13.2.3 節課程 |
 | 損失 | 重建 + KL + 獎勵 + 終止 | free bits + KL balancing |
 | 資料 | 5 幀堆疊→單幀即可（RSSM 有記憶） | 序列長 50 |
 
@@ -20,16 +20,16 @@
 
 | 模組 | 簽名 | 說明 |
 |---|---|---|
-| `Encoder` | `forward(obs: [B,T,3,64,64]) -> [B,T,1024]` | 影像 → 特徵 $x_t$ （不含潛變數） |
+| `Encoder` | `forward(obs: [B,T,3,64,64]) -> [B,T,1024]` | 影像 → 特徵 $`x_t`$ （不含潛變數） |
 | `RSSM.observe` | `(h, z_prev, a_prev, x) -> (h, z, q(z|h,x), p(z|h))` | 後驗 + 先驗，訓練用 |
-| `RSSM.imagine` | `(h, z, a) -> (h, z)` | 先驗推進 $z_t \sim p_\theta(z_t \mid h_t)$ ，rollout 用 |
+| `RSSM.imagine` | `(h, z, a) -> (h, z)` | 先驗推進 $`z_t \sim p_\theta(z_t \mid h_t)`$ ，rollout 用 |
 | `Decoder` | `(h_t, z_t) -> Bernoulli/Categorical` | 重建分布，取 log-prob 計 NLL |
 | `RewardHead` | `(h_t, z_t) -> 標量分布` | 獎勵預測 |
-| `ContinueHead` | `(h_t, z_t) -> Bernoulli` | 終止概率 $c_t$ |
+| `ContinueHead` | `(h_t, z_t) -> Bernoulli` | 終止概率 $`c_t`$ |
 | `Actor` | `(h_t, z_t) -> 動作分布` | OneHot（離散）或 tanh-Gaussian（連續） |
 | `Critic` | `(h_t, z_t) -> 價值分布` | 兩熱編碼價值分布（DreamerV2 式） |
 
-注意：decoder / reward / critic 都吃**狀態** $(h_t, z_t)$ 而非原始觀測——這是潛在動力學路線的定義性特徵（第 3 章）。
+注意：decoder / reward / critic 都吃**狀態** $`(h_t, z_t)`$ 而非原始觀測——這是潛在動力學路線的定義性特徵（第 3 章）。
 
 ## A.3 公式對照（與第 3、6 章）
 
@@ -57,7 +57,7 @@ $$
 \mathcal{L}_{\text{actor}} = -\sum_t \mathrm{sg}\big(V_\lambda(\hat{r}_t)\big) \cdot \ln \pi_\psi(a_t \mid \hat{s}_t)
 $$
 
-其中 $V_\lambda $ 是 $ \lambda$ -return（TD(λ) 的前向形式）。
+其中 $`V_\lambda`$ 是 $`\lambda`$ -return（TD(λ) 的前向形式）。
 
 ## A.4 完整參考實作（PyTorch 風格，可讀虛擬碼）
 
@@ -223,15 +223,15 @@ def train_actor_critic(rssm, heads, actor, critic, batch_state, cfg, opt_ac, dis
 
 | 超參數 | 建議值 | 依據／說明 |
 |---|---|---|
-| 世界模型學習率 | $3\times10^{-4}$ | Adam， DreamerV3 同款 |
-| Actor / Critic 學習率 | $8\times10^{-5} $ / $ 3\times10^{-4}$ | actor 較小以穩定策略更新 |
-| 想像視界 $H$ | 15（漸增 1→15） | 13.2.3 課程；Atari 可到 15，DMC 常用 5 |
-| 序列長 $T$ | 50 | BPTT 深度，與 batch 相乘定顯存 |
-| KL balancing $\beta_{\text{bal}}$ | 0.8 | DreamerV2；關閉見 A.6 |
+| 世界模型學習率 | $`3\times10^{-4}`$ | Adam， DreamerV3 同款 |
+| Actor / Critic 學習率 | $`8\times10^{-5}`$ / $`3\times10^{-4}`$ | actor 較小以穩定策略更新 |
+| 想像視界 $`H`$ | 15（漸增 1→15） | 13.2.3 課程；Atari 可到 15，DMC 常用 5 |
+| 序列長 $`T`$ | 50 | BPTT 深度，與 batch 相乘定顯存 |
+| KL balancing $`\beta_{\text{bal}}`$ | 0.8 | DreamerV2；關閉見 A.6 |
 | Free bits | 0.0（Atari）/ 0.01–1.0（DMC 可選） | 消融開關 |
 | 梯度裁剪 | 100.0 | 世界模型全域範數（比一般任務寬鬆） |
-| $\gamma $ / $ \lambda$ | 0.997 / 0.95 | 標準設定 |
-| Entropy scale | $3\times10^{-3}$ | 離散動作防止過早確定化 |
+| $`\gamma`$ / $`\lambda`$ | 0.997 / 0.95 | 標準設定 |
+| Entropy scale | $`3\times10^{-3}`$ | 離散動作防止過早確定化 |
 | 每步資料 | 序列 50 × batch 16–64 | 配合 13.1 管線預取 |
 
 ## A.6 消融建議
@@ -239,8 +239,8 @@ def train_actor_critic(rssm, heads, actor, critic, batch_state, cfg, opt_ac, dis
 | 消融 | 預期症狀 | 對應章節 |
 |---|---|---|
 | 關閉 KL balancing | 後驗瞬間吸收資訊、先驗追不上；rollout 幾步後想像即崩、KL 震盪 | 13.2.3（一） |
-| 關閉 free bits（設 0 並加大 $\beta$ ） | 後驗塌向先驗、潛變數資訊量歸零、重建模糊 | 12.1.1、13.2.3 |
-| 固定 $H=15$ 不漸增 | 早期梯度爆炸、裁剪頻繁觸發、收斂慢 | 13.2.2、13.2.3 |
+| 關閉 free bits（設 0 並加大 $`\beta`$ ） | 後驗塌向先驗、潛變數資訊量歸零、重建模糊 | 12.1.1、13.2.3 |
+| 固定 $`H=15`$ 不漸增 | 早期梯度爆炸、裁剪頻繁觸發、收斂慢 | 13.2.2、13.2.3 |
 | 移除 reward/continue 頭 | 價值學習失去錨點，actor 收斂到無意義行為 | 6.2 |
 | 去掉 GRU（純隨機狀態） | 部分遮擋任務崩潰——無記憶即無部分可觀測能力 | 3.3 |
 | 用 NLL 無 stop-gradient 訓 actor | 優化壓力改寫世界模型，想像為自己服務（model exploitation） | 12.1.2 |
