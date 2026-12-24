@@ -1,0 +1,12 @@
+-- 6.2 公理商型別與古典邏輯
+-- 函數外延性是定理
+-- 檢查：leec check 06.2/funext.lee（通過時只印出 ok，表示證明成立）
+
+theorem add_zero_fun : (fun (n : Nat) => n + 0) = (fun n => n) :=
+  funext (fun _ => rfl)
+
+theorem zero_add_fun : (fun (n : Nat) => 0 + n) = (fun n => n) :=
+  funext (fun n => by
+    induction n with
+    | zero => rfl
+    | succ k ih => rw [Nat.add_succ, ih])

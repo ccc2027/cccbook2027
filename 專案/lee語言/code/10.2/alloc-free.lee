@@ -1,0 +1,18 @@
+-- 10.2 2002年分離邏輯與原地串列反轉
+-- 配置、寫入、讀取、釋放
+-- 檢查：leec check 10.2/alloc-free.lee（通過時只印出 ok，表示證明成立）
+
+import Std.Sep
+open Sep
+
+-- 配置、寫入 5、讀回變數 1、釋放：最後什麼都沒留下，而且變數 1 是 5
+example :
+    Triple emp
+      (.seq (.alloc 0) (.seq (.store 0 (.num 5)) (.seq (.load 1 0) (.free 0))))
+      (fun s h => emp s h ∧ s 1 = 5) unfolding Exp.eval :=
+  triple_seq alloc_rule
+    (triple_seq (triple_conseq (store_rule (fun s => ¬(s 0 = 0))) (fun _ _ p => p) (fun _ _ q => q))
+      (triple_seq
+        (triple_conseq (load_rule (x := 1) (y := 0) (v := 5) (by omega))
+          (fun _ _ q => q.1) (fun _ _ q => q))
+        (free_rule (fun s => s 1 = 5))))

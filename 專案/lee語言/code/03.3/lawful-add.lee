@@ -1,0 +1,10 @@
+-- 3.3 類別與do記法
+-- 類別裡也可以放定律
+-- 檢查：leec check 03.3/lawful-add.lee（通過時只印出 ok，表示證明成立）
+
+class LawfulAdd (α : Type) [Add α] where
+  comm : ∀ a b : α, a + b = b + a
+
+-- 只要有這條定律，任何型別都能用這個定理
+theorem swap_ends {α : Type} [Add α] [LawfulAdd α] (a b : α) :
+    a + b = b + a := LawfulAdd.comm a b

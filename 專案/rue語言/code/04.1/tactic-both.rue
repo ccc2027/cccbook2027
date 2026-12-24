@@ -1,9 +1,0 @@
--- 4.1 從證明項到tactic
--- 用 tactic 一步一步寫
--- 檢查：ruec check 04.1/tactic-both.rue（通過時只印出 ok，表示證明成立）
-
-theorem both (p q : Prop) (hp : p) (h : p → q) : q ∧ p := by
-  constructor
-  · apply h
-    exact hp
-  · exact hp

@@ -1,0 +1,20 @@
+-- 13.2 自動微分與它的證明
+-- 兩種模式都等於導數
+-- 檢查：leec check 13.2/ad-correct.lee（通過時只印出 ok，表示證明成立）
+
+import Std.AD
+
+open AD
+
+/-- 反向模式算出的第 j 個分量，就是對第 j 個變數的導數 -/
+example (env : Nat → Int) (e : Expr) (j : Nat) :
+    grad env e j = eval env (deriv j e) := grad_spec env e j
+
+/-- 前向模式也是 -/
+example (env : Nat → Int) (i : Nat) (e : Expr) :
+    (fwd env i e).dot = eval env (deriv i e) := fwd_dot env i e
+
+/-- 所以兩種模式永遠一致 -/
+theorem fwd_eq_grad (env : Nat → Int) (i : Nat) (e : Expr) :
+    (fwd env i e).dot = grad env e i := by
+  rw [fwd_dot, grad_spec]

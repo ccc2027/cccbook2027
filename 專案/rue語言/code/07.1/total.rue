@@ -1,8 +1,0 @@
--- 7.1 雙向型別檢查與合一
--- 編譯器補上省略的部分
--- 執行：ruec run 07.1/total.rue
-
-def total (xs : List Nat) : Nat := xs.foldl (· + ·) 0
-
-#eval total [1, 2, 3]
--- expect: 6

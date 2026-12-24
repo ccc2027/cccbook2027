@@ -1,0 +1,23 @@
+-- 2.2 1987年線性邏輯到2015年Rust的所有權
+-- 次數 0、1 與不限次數
+-- 執行：leec run 02.2/multiplicity.lee
+
+-- 0：只在型別與證明裡出現，執行時刪除
+def len (0 n : Nat) (xs : List Nat) (_ : xs.length = n) : Nat := xs.length
+
+theorem len3 : [7, 8, 9].length = 3 unfolding List.length := rfl
+
+-- 1：每條執行路徑上剛好用一次
+def swap (1 p : Nat × Nat) : Nat × Nat :=
+  match p with
+  | (a, b) => (b, a)
+
+-- if 的兩個分支各用一次，仍然算一次，因為只會走其中一條
+def pick (1 x : Nat) (b : Bool) : Nat := if b then x else x
+
+#eval swap (1, 2)
+#eval pick 5 true
+#eval len 3 [7, 8, 9] len3
+-- expect: (2, 1)
+-- expect: 5
+-- expect: 3

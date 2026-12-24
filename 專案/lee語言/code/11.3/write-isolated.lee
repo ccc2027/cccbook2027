@@ -1,0 +1,24 @@
+-- 11.3 分頁trap與行程隔離
+-- 寫入別人的頁，不影響自己看到的內容
+-- 檢查：leec check 11.3/write-isolated.lee（通過時只印出 ok，表示證明成立）
+
+import Models.Rv64
+import Std.Arith
+
+open Rv64
+
+/-- 行程 2 擁有第 512 到 767 頁 -/
+def owns2 (page : Nat) : Bool := page / 256 == 2
+
+/-- 有人在第 256 頁寫了 8 個位元組，行程 2 看到的世界不變 -/
+example (s : State) (v satp va qa : Nat) (acc : Access) (user : Bool)
+    (hin : TablesIn s owns2 va 2 (satp % 17592186044416 * 4096))
+    (hq : translate s satp va acc user = some qa) (hqa : owns2 (qa / 4096) = true) :
+    translate (s.write 1048592 v 8) satp va acc user = some qa ∧
+      (s.write 1048592 v 8).mem qa = s.mem qa unfolding wrap wordMod owns2 :=
+  write_isolated s 1048592 v 8 satp va acc user owns2 (fun k hk => by
+    have lt : 1048592 + k < 18446744073709551616 :=
+      Nat.le_trans (show 1048592 + k + 1 ≤ 1048600 by omega) (by decide)
+    have w : wrap (1048592 + k) = 1048592 + k := Nat.mod_eq_of_lt _ _ lt
+    have pg : (1048592 + k) / 4096 = 256 := by omega
+    rw [w, pg]) hin qa hq hqa

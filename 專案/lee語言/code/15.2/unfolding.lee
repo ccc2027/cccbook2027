@@ -1,0 +1,13 @@
+-- 15.2 Lee與Lean語法對照
+-- 寫明要展開哪個定義
+-- 檢查：leec check 15.2/unfolding.lee（通過時只印出 ok，表示證明成立）
+
+import Std.Arith
+
+def double (n : Nat) : Nat := n + n
+
+-- 寫了就可以；用 tactic 的 unfold 也行
+example : double 2 = 4 unfolding double := rfl
+example (n : Nat) : double n = 2 * n := by
+  unfold double
+  omega

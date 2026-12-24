@@ -1,0 +1,6 @@
+-- 2.2 1987年線性邏輯到2015年Rust的所有權
+-- 次數 0 的參數不能在執行時使用
+-- 應該被拒絕：leec check 02.2/reject-leak.lee
+
+def leak (0 n : Nat) : Nat := n + 1
+-- error: `n` has multiplicity 0 but is used at run time

@@ -1,0 +1,23 @@
+-- 10.3 unsafe與C函數介面
+-- `@[unsafe]` 與 `@[trusted]`
+-- 執行：leec run 10.3/round-trip.lee
+
+import Std.Raw
+
+-- 選擇一：自己也標 unsafe，把責任往上傳
+@[unsafe]
+def peek (a : Nat) : IO Nat := Raw.load64 a
+
+-- 選擇二：標 trusted，擔保不管怎麼呼叫都安全
+@[trusted]
+def roundTrip (v : Nat) : IO Nat := do
+  let p ← Raw.alloc 8
+  Raw.store64 p v
+  let r ← Raw.load64 p
+  Raw.free p
+  pure r
+
+-- 所以 main 不必標記
+def main : IO Unit := do
+  IO.println (toString (← roundTrip 42))
+-- expect: 42

@@ -1,0 +1,7 @@
+-- 3.1 函數歸納型別與模式比對
+-- 漏掉一種情況
+-- 應該被拒絕：leec check 03.1/reject-missing-case.lee
+
+def pred : Nat → Nat
+  | n + 1 => n
+-- error: missing cases

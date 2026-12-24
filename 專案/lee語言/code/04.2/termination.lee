@@ -1,0 +1,22 @@
+-- 4.2 歸納法就是遞迴
+-- `termination_by` 指定會變小的量
+-- 執行：leec run 04.2/termination.lee
+
+import Std.Arith
+
+def half (n : Nat) : Nat :=
+  if h : 2 ≤ n then half (n - 2) + 1 else 0
+termination_by n
+
+def sumTo (i n acc : Nat) : Nat :=
+  if h : i < n then sumTo (i + 1) n (acc + i) else acc
+termination_by n - i
+decreasing_by omega
+
+#eval half 1001
+#eval sumTo 0 101 0
+-- expect: 500
+-- expect: 5050
+
+theorem half_zero : half 0 = 0 := by
+  rw [half.eq_def]

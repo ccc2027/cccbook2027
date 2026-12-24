@@ -1,0 +1,20 @@
+-- 11.3 分頁trap與行程隔離
+-- 輪流排程，選出的工作一定活著
+-- 執行：leec run 11.3/scheduler.lee
+
+import Os.Sched
+
+-- 四個工作，alive 的第 i 個位元表示工作 i 還活著：13 = 1101，工作 1 已經結束
+#eval Sched.next 0 13 4
+#eval Sched.next 2 13 4
+#eval Sched.next 3 13 4
+#eval Sched.next 0 0 4
+-- expect: 2
+-- expect: 3
+-- expect: 0
+-- expect: 4
+
+/-- 不管現在是誰、誰還活著，選出來的工作一定活著 -/
+example (cur alive n : Nat) (h : Sched.next cur alive n < n) :
+    Sched.isAlive alive (Sched.next cur alive n) = true :=
+  Sched.next_alive cur alive n h

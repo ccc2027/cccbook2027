@@ -1,0 +1,31 @@
+-- 3.3 類別與do記法
+-- 自己定義一個類別
+-- 執行：leec run 03.3/has-area.lee
+
+-- 介面：有面積、有名字的東西
+class HasArea (α : Type) where
+  area : α → Nat
+  name : α → String := fun _ => "形狀"
+
+structure Square where
+  side : Nat
+
+structure Box where
+  w : Nat
+  h : Nat
+
+instance : HasArea Square where
+  area s := s.side * s.side
+  name _ := "正方形"
+
+instance : HasArea Box where
+  area b := b.w * b.h
+
+-- 方括號表示：請編譯器自動找出實作
+def describe {α : Type} [HasArea α] (x : α) : String :=
+  s!"{HasArea.name x}，面積 {HasArea.area x}"
+
+#eval describe (Square.mk 5)
+#eval describe (Box.mk 3 4)
+-- expect: "正方形，面積 25"
+-- expect: "形狀，面積 12"

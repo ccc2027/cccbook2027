@@ -1,0 +1,23 @@
+-- 10.3 unsafe與C函數介面
+-- 直接控制序列埠晶片的驅動程式
+-- 執行：bash 10.3/driver.sh
+-- run-by: driver.sh
+
+import Std.Raw
+
+/-- QEMU virt 機器上，序列埠晶片（16550 UART）的暫存器位址 -/
+def uart : Nat := 268435456         -- 0x10000000：寫進這裡的位元組會被送出去
+def status : Nat := 268435461       -- 0x10000005：第 5 個位元是 1，表示可以再送
+
+/-- 等到晶片有空，再送出一個位元組 -/
+@[trusted]
+partial def putByte (c : Nat) : IO Unit := do
+  let s ← Raw.load8 status
+  if s / 32 % 2 == 1 then Raw.store8 uart c else putByte c
+
+def puts (s : String) : IO Unit := do
+  for c in s.toList do
+    putByte c.val
+
+def main : IO Unit := puts "hello from a Lee driver\n"
+-- expect: hello from a Lee driver

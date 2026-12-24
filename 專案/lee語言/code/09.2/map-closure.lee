@@ -1,0 +1,10 @@
+-- 9.2 用Lee寫的後端
+-- 把函數傳進 `map`
+-- 執行：leec run 09.2/map-closure.lee
+
+def mapN (f : Nat → Nat) : List Nat → List Nat
+  | [] => []
+  | x :: xs => f x :: mapN f xs
+
+#eval mapN (fun x => x + 1) [1, 2, 3]
+-- expect: [2, 3, 4]

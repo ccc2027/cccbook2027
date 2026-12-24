@@ -1,0 +1,30 @@
+-- 12.2 一份設計兩種解讀
+-- 網表的文字格式：印出、讀回、模擬
+-- 執行：leec run 12.2/rtl-text.lee
+
+import Std.RtlText
+
+open Rtl RtlText
+
+/-- 手寫的網表：輸入是 1 的那個週期，暫存器翻轉 -/
+def toggle : String := "(circuit 1          ; 一個輸入
+  (reg 0 (xor (reg 0) (inp 0)))   ; 初值 0
+  (out (reg 0)))"
+
+/-- 印成 token 再讀回來，一定得到原來的電路 -/
+example (c : Circuit) : parseToks (toks c) = some c := parse_print c
+
+def main : IO Unit := do
+  IO.println (print (counter 1))
+  match parse toggle with
+  | some c => IO.println (toString (Circuit.simulate c [[true], [false], [true], [true]]))
+  | none => IO.println "讀不懂"
+  -- 少一個右括號
+  match parse "(circuit 1 (out (inp 0))" with
+  | some _ => IO.println "通過"
+  | none => IO.println "讀不懂"
+-- expect: (circuit 1
+-- expect:   (reg 0 (xor (reg 0) (xor 0 (inp 0))))
+-- expect:   (out (reg 0)))
+-- expect: [0, 1, 1, 0]
+-- expect: 讀不懂

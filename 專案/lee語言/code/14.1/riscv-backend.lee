@@ -1,0 +1,33 @@
+-- 14.1 2006年CompCert到2019年CakeML的驗證編譯器
+-- 編譯成 RISC-V 機器碼執行，和中間語言的語意比對：是測試，不是證明
+-- 執行：leec run 14.1/riscv-backend.lee
+
+import Compiler.Rv
+
+open IrSem
+
+/-- 0：階乘；1：費氏數列 -/
+def globals : List Ir := [
+  .lam 0 (.cas (.var 0)
+    [([], .nat 1),
+     ([1], .prim .mul [.var 0, .app (.glob 0) (.var 1)])]),
+  .lam 0 (.cas (.var 0)
+    [([], .nat 0),
+     ([1], .cas (.var 1)
+       [([], .nat 1),
+        ([2], .prim .add [.app (.glob 1) (.var 1), .app (.glob 1) (.var 2)])])])]
+
+def report (name : String) (e : Ir) : String :=
+  let g := globals ++ [e]                                    -- 要算的式子放最後
+  let model := evalN 400 g [] (.glob globals.length)         -- 語意模型
+  let machine := Rv.exec g globals.length 20000              -- 機器碼，跑在 Models.RiscV
+  let same : Bool := match model, machine with
+    | some a, some b => Rv.sameVal a b
+    | _, _ => false
+  s!"{name}：模型 {Rv.showOpt model}，機器 {Rv.showOpt machine}，相同 {same}"
+
+def main : IO Unit := do
+  IO.println (report "5 的階乘" (.app (.glob 0) (.nat 5)))
+  IO.println (report "第 10 個費氏數" (.app (.glob 1) (.nat 10)))
+-- expect: 5 的階乘：模型 120，機器 120，相同 true
+-- expect: 第 10 個費氏數：模型 55，機器 55，相同 true

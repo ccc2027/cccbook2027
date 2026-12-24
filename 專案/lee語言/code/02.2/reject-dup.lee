@@ -1,0 +1,10 @@
+-- 2.2 1987年線性邏輯到2015年Rust的所有權
+-- 次數 1 的參數不能用兩次
+-- 應該被拒絕：leec check 02.2/reject-dup.lee
+
+-- f 的兩個參數都是 1 次：x 與 y 各交出一次，可以
+def once (f : (1 a : Nat) → (1 b : Nat) → Nat) (1 x : Nat) (1 y : Nat) : Nat := f x y
+
+-- 同一個 x 交出兩次，不行
+def dup (f : (1 a : Nat) → (1 b : Nat) → Nat) (1 x : Nat) : Nat := f x x
+-- error: `dup`: the linear `x` is used more than once

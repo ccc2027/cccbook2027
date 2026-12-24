@@ -1,0 +1,22 @@
+-- 13.1 形狀寫在型別裡的張量
+-- 形狀寫在型別裡的矩陣乘法
+-- 執行：leec run 13.1/matrix.lee
+
+import Std.Int
+import Std.Tensor
+
+def a : Matrix Int 2 3 :=
+  Vec.fromList 2 [Vec.fromList 3 [1, 2, 3], Vec.fromList 3 [4, 5, 6]]
+
+/-- 一批 n 筆資料通過一個線性層：n 是變數，任何批次大小都適用 -/
+def layer {n i o : Nat} (x : Matrix Int n i) (w : Matrix Int i o) : Matrix Int n o :=
+  Matrix.mul x w
+
+def main : IO Unit := do
+  let at' : Matrix Int 3 2 := Matrix.transpose a
+  IO.println (Matrix.toString at')
+  IO.println (Matrix.toString (layer a at'))
+  IO.println (Matrix.toString (Matrix.mul (Matrix.identity 2) a))
+-- expect: [[1, 4], [2, 5], [3, 6]]
+-- expect: [[14, 32], [32, 77]]
+-- expect: [[1, 2, 3], [4, 5, 6]]

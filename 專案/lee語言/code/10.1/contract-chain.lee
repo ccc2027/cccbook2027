@@ -1,0 +1,12 @@
+-- 10.1 1969年霍爾邏輯與合約
+-- 靠合約證明呼叫者
+-- 檢查：leec check 10.1/contract-chain.lee（通過時只印出 ok，表示證明成立）
+
+import Std.Arith
+
+def double (n : Nat) : Nat
+    ensures result = n + n := 2 * n
+
+theorem quad (n : Nat) : double (double n) = 4 * n := by
+  rw [double.spec, double.spec]
+  omega

@@ -1,0 +1,13 @@
+-- 8.2 1960年DPLL的源頭到可檢查的SAT證書
+-- 手寫的 SAT 證書
+-- 檢查：leec check 08.2/certificate.lee（通過時只印出 ok，表示證明成立）
+
+import Std.Sat
+open Sat
+
+@[reducible] def p (v : Nat) : Lit := ⟨v, true⟩
+@[reducible] def n (v : Nat) : Lit := ⟨v, false⟩
+
+theorem square :
+    ∀ a, evalF a [[p 0, p 1], [p 0, n 1], [n 0, p 1], [n 0, n 1]] = false :=
+  unsat 10 _ [[p 0], []] (by decide)

@@ -1,0 +1,18 @@
+-- 6.3 借用Lean的定理而不信任Lean
+-- 直接使用 Lean 的定理；兩邊的 ≤ 定義不同，要先架橋
+-- 檢查：leec check 06.3/add-le.lee（需要安裝 Lean；通過時只印出 ok）
+-- needs: lean
+
+import Lean.Init.Data.Nat.Basic
+
+-- Lean 的 + 展開後就是 Lee 的加法，所以定理可以直接用
+theorem add_comm' (a b : Nat) : a + b = b + a := Lean.Nat.add_comm a b
+
+-- Lean 的 ≤ 是歸納型別，Lee 的 ≤ 是「Nat.ble 算出 true」
+-- 用 Lean 自己的引理把兩者接起來
+theorem le_of_lean {n m : Nat} (h : Lean.Nat.le n m) : n ≤ m := Lean.Nat.ble_eq_true_of_le h
+theorem lean_of_le {n m : Nat} (h : n ≤ m) : Lean.Nat.le n m := Lean.Nat.le_of_ble_eq_true h
+
+-- 把 Lean 的定理搬到 Lee 的 ≤ 上
+theorem le_trans' {a b c : Nat} (h1 : a ≤ b) (h2 : b ≤ c) : a ≤ c :=
+  le_of_lean (Lean.Nat.le_trans (lean_of_le h1) (lean_of_le h2))

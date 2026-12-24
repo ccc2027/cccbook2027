@@ -1,5 +1,0 @@
--- 5.1 宇宙與Prop避開1972年的吉拉德悖論
--- 往上一層就可以
--- 檢查：ruec check 05.1/predicative.rue（通過時只印出 ok，表示證明成立）
-
-def Id' : Type 1 := (α : Type) → α → α

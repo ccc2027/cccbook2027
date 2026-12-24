@@ -1,7 +1,0 @@
--- 7.1 雙向型別檢查與合一
--- 沒有型別資訊，就不猜
--- 應該被拒絕：ruec check 07.1/reject-infer-mode.rue
-
--- 沒有人告訴它 x 是什麼
-def len := fun x => x.length
--- error: no field or function `length` for `x`

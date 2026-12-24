@@ -1,8 +1,0 @@
--- 3.1 函數歸納型別與模式比對
--- 永遠不會走到的分支
--- 應該被拒絕：ruec check 03.1/reject-redundant.rue
-
-def isZero : Nat → Bool
-  | _ => false
-  | 0 => true
--- error: redundant alternative

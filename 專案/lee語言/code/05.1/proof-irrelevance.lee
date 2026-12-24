@@ -1,0 +1,5 @@
+-- 5.1 宇宙與Prop避開1972年的吉拉德悖論
+-- 同一個命題的兩個證明相等
+-- 檢查：leec check 05.1/proof-irrelevance.lee（通過時只印出 ok，表示證明成立）
+
+theorem irrel (p : Prop) (a b : p) : a = b := rfl

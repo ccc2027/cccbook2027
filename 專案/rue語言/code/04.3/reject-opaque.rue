@@ -1,8 +1,0 @@
--- 4.3 定義預設不展開
--- 定義預設不展開，所以證明失敗
--- 應該被拒絕：ruec check 04.3/reject-opaque.rue
-
-def f (n : Nat) : Nat := n + 1
-
-theorem f_three : f 3 = 4 := rfl
--- error: type mismatch

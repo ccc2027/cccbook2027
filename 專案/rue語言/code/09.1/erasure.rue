@@ -1,8 +1,0 @@
--- 9.1 2018年量化型別論與抹除
--- 證明參數在執行時消失
--- 執行：ruec run 09.1/erasure.rue
-
-def safeDiv (a b : Nat) (h : b ≠ 0) : Nat := a / b
-
-#eval safeDiv 7 2 (by decide)
--- expect: 3

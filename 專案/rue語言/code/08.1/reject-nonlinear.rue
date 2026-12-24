@@ -1,8 +1,0 @@
--- 8.1 1929年Presburger算術到omega
--- 變數相乘超出 `omega` 的範圍
--- 應該被拒絕：ruec check 08.1/reject-nonlinear.rue
-
-import Std.Arith
-
-theorem sq_mono (a b : Nat) (h : a ≤ b) : a * a ≤ b * b := by omega
--- error: `omega` could not prove the goal

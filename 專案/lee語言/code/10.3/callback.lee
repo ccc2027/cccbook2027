@@ -1,0 +1,25 @@
+-- 10.3 unsafe與C函數介面
+-- C 回頭呼叫 Lee 的函數
+-- 執行：bash 10.3/callback.sh
+-- run-by: callback.sh
+
+/-- 給 C 呼叫的純函數 -/
+@[export_c "lee_square"]
+def square (x : UInt64) : UInt64 := UInt64.ofNat (x.toNat * x.toNat)
+
+/-- 給 C 呼叫的動作：C 每呼叫一次，就印一行 -/
+@[export_c "lee_progress"]
+def progress (k : UInt64) : IO UInt64 := do
+  IO.println s!"第 {k.toNat} 步"
+  pure k
+
+@[extern_c "sum_squares"]
+opaque sumSquares (n : UInt64) : IO UInt64
+
+def main : IO Unit := do
+  let s ← sumSquares (UInt64.ofNat 3)
+  IO.println s!"平方和 {s.toNat}"
+-- expect: 第 1 步
+-- expect: 第 2 步
+-- expect: 第 3 步
+-- expect: 平方和 14

@@ -1,0 +1,19 @@
+-- 12.2 一份設計兩種解讀
+-- 印出 Verilog、測試平台與 Lee 自己的模擬結果，由 12.2/iverilog.sh 比對
+-- 執行：leec run 12.2/ring-check.lee
+-- checked-by: iverilog.sh
+
+import Std.Hdl
+
+open Hdl
+
+def ring : Design :=
+  { nin := 1, init := [true, false, false],
+    step := fun s i =>
+      let at' := fun (k : Nat) => s.getD k (Bit.lit false)
+      let hold := i.getD 0 (Bit.lit false)
+      let rotated := [at' 2, at' 0, at' 1]
+      (muxN hold s rotated, s) }
+
+def main : IO Unit :=
+  ring.check "ring" [[false], [false], [true], [false], [false], [true], [true], [false]]

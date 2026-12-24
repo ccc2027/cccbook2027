@@ -1,0 +1,6 @@
+-- 5.1 宇宙與Prop避開1972年的吉拉德悖論
+-- `Type` 不能包含「對所有 Type」的東西
+-- 應該被拒絕：leec check 05.1/reject-predicative.lee
+
+def Id' : Type := (α : Type) → α → α
+-- error: type mismatch

@@ -1,9 +1,0 @@
--- 8.1 1929年Presburger算術到omega
--- 多項式恆等式
--- 檢查：ruec check 08.1/ring.rue（通過時只印出 ok，表示證明成立）
-
-import Std.Ring
-
-theorem square (a b : Nat) : (a + b) * (a + b) = a * a + 2 * a * b + b * b := by ring
-
-theorem expand (x : Nat) : (x + 1) ^ 2 = x ^ 2 + 2 * x + 1 := by ring

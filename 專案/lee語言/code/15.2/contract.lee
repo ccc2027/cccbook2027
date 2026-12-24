@@ -1,0 +1,20 @@
+-- 15.2 Lee與Lean語法對照
+-- 和 Lean 不同：合約
+-- 執行：leec run 15.2/contract.lee
+
+import Std.Arith
+
+def clampSub (a b : Nat) : Nat
+  requires h : b ≤ a
+  ensures result + b = a
+  := a - b
+
+#check @clampSub.spec
+
+-- 呼叫時，前置條件從上下文自動證明
+def half (n : Nat) : Nat :=
+  if h : 10 ≤ n then clampSub n 10 else 0
+
+#eval half 25
+-- expect: clampSub.spec : ∀ (a : Nat), ∀ (b : Nat), ∀ (h : b ≤ a), clampSub a b h + b = a
+-- expect: 15

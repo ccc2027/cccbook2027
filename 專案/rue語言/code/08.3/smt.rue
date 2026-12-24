@@ -1,6 +1,0 @@
--- 8.3 1994年Pentium除法錯誤與位元向量證明
--- 交給 z3 判斷，結果記成一條公理
--- 檢查：ruec check 08.3/smt.rue（需要 z3；通過時只印出 ok）
--- needs: z3
-
-theorem sq (x y : Nat) (h : x < y) : x * x < y * y := by smt

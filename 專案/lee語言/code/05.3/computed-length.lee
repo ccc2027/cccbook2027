@@ -1,0 +1,14 @@
+-- 5.3 定義相等的判定
+-- 型別裡的 2 + 2 就是 4
+-- 執行：leec run 05.3/computed-length.lee
+
+inductive Vec (α : Type) : Nat → Type where
+  | nil  : Vec α 0
+  | cons : α → Vec α n → Vec α (n + 1)
+
+def needsFour (_ : Vec Nat 4) : String := "收到"
+
+def v : Vec Nat (2 + 2) := .cons 1 (.cons 2 (.cons 3 (.cons 4 .nil)))
+
+#eval needsFour v
+-- expect: "收到"

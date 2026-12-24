@@ -1,0 +1,28 @@
+-- 15.2 Lee與Lean語法對照
+-- 結構相同的 Lean 程式也看得懂
+-- 執行：leec run 15.2/tree.lee
+
+inductive Tree (α : Type) where
+  | leaf
+  | node (l : Tree α) (x : α) (r : Tree α)
+
+namespace Tree
+
+def size {α : Type} : Tree α → Nat
+  | .leaf => 0
+  | .node l _ r => l.size + 1 + r.size
+
+def mirror {α : Type} : Tree α → Tree α
+  | .leaf => .leaf
+  | .node l x r => .node r.mirror x l.mirror
+
+end Tree
+
+def t : Tree Nat := .node (.node .leaf 1 .leaf) 2 .leaf
+
+def main : IO Unit := do
+  let mut total := 0
+  for k in [1, 2, 3] do
+    total := total + k * t.size
+  IO.println s!"size {t.mirror.size}, total {total}"
+-- expect: size 2, total 12

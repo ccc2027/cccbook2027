@@ -1,7 +1,0 @@
--- 6.1 獨立檢查器與德布魯因準則
--- 給獨立檢查器用的小定理
--- 檢查：ruec check 06.1/double.rue（通過時只印出 ok，表示證明成立）
-
-def double (n : Nat) : Nat := n + n
-
-theorem double_two : double 2 = 4 unfolding double := rfl

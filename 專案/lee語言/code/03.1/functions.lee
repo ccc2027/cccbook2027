@@ -1,0 +1,17 @@
+-- 3.1 函數歸納型別與模式比對
+-- 函數、字串插值與型別參數
+-- 執行：leec run 03.1/functions.lee
+
+def double (n : Nat) : Nat := n + n
+
+def greet (name : String) : String := s!"你好，{name}"
+
+-- 型別參數寫在大括號裡，呼叫時自動推出來
+def swap {α β : Type} (p : α × β) : β × α := (p.2, p.1)
+
+#eval double 21
+#eval greet "Lee"
+#eval swap (1, "a")
+-- expect: 42
+-- expect: "你好，Lee"
+-- expect: ("a", 1)

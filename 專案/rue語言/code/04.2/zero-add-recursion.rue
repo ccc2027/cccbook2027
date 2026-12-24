@@ -1,7 +1,0 @@
--- 4.2 歸納法就是遞迴
--- 同一條定理，直接寫成遞迴函數
--- 檢查：ruec check 04.2/zero-add-recursion.rue（通過時只印出 ok，表示證明成立）
-
-theorem zero_add_rec : (n : Nat) → 0 + n = n
-  | 0 => rfl
-  | k + 1 => congrArg Nat.succ (zero_add_rec k)

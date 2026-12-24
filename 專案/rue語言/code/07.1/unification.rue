@@ -1,8 +1,0 @@
--- 7.1 雙向型別檢查與合一
--- 合一找出型別參數
--- 執行：ruec run 07.1/unification.rue
-
-def app {α β : Type} (f : α → β) (x : α) : β := f x
-
-#eval app (fun n => n + 1) 4
--- expect: 5

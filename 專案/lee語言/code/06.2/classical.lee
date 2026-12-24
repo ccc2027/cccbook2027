@@ -1,0 +1,13 @@
+-- 6.2 公理商型別與古典邏輯
+-- 古典邏輯：匯入選擇公理
+-- 檢查：leec check 06.2/classical.lee（通過時只印出 ok，表示證明成立）
+
+import Std.Classical
+
+theorem dne (p : Prop) (h : ¬¬p) : p := Classical.byContradiction h
+
+theorem contrapositive (p q : Prop) (h : ¬q → ¬p) : p → q := by
+  intro hp
+  apply Classical.byContradiction
+  intro hnq
+  exact h hnq hp
