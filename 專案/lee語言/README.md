@@ -2,7 +2,7 @@
 
 **副標題**：一個語言的技術，以及推動它的理論
 
-> **本書藍本**：crates.io 上的 [lee 2.4.0](https://crates.io/crates/lee)（2026 年 12 月 26 日發布，[ccc-lee/lee](https://github.com/ccc-lee/lee) 提交 `2e7b0d0`），全書固定使用這一版。姊妹專案固定在同一天的提交：[leeos](https://github.com/ccc-lee/leeos) `1b5e66b`、[leeda](https://github.com/ccc-lee/leeda) `b4d2eb1`、[leeai](https://github.com/ccc-lee/leeai) `3221c42`、[leemath](https://github.com/ccc-lee/leemath) `4b17494`、[leegui](https://github.com/ccc-lee/leegui) `88d6d74`。書中的 Lee 程式都用這些版本測試過，沒有測到的列在 [code/](code/README.md) 的說明裡。
+> **本書藍本**：crates.io 上的 [lee 2.4.0](https://crates.io/crates/lee)（2026 年 12 月 26 日發布，[ccc-lee/lee](https://github.com/ccc-lee/lee) 提交 `2e7b0d0`），全書固定使用這一版。姊妹專案固定在同一天的提交：[leeos](https://github.com/ccc-lee/leeos) `1b5e66b`、[leeda](https://github.com/ccc-lee/leeda) `b4d2eb1`、[leeai](https://github.com/ccc-lee/leeai) `3221c42`、[leemath](https://github.com/ccc-lee/leemath) `aa7e55c`、[leegui](https://github.com/ccc-lee/leegui) `88d6d74`。書中的 Lee 程式都用這些版本測試過，沒有測到的列在 [code/](code/README.md) 的說明裡。
 >
 > **關於名字**：這個語言原本叫 Rue，因為已經有另一個同名的程式語言，在 2026 年 12 月 24 日改名為 Lee，經過見 [2.3](02.3-2026年Lee的誕生與設計原則.md)。
 

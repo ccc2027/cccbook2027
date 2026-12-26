@@ -26,7 +26,7 @@ from pathlib import Path
 
 VERSION = "2.4.0"                       # 本書使用的 lee 版本
 PROJECTS = {                            # 姊妹專案與本書使用的提交
-    "leeos": "1b5e66b", "leeda": "b4d2eb1", "leeai": "3221c42", "leemath": "4b17494",
+    "leeos": "1b5e66b", "leeda": "b4d2eb1", "leeai": "3221c42", "leemath": "aa7e55c",
     "leegui": "88d6d74"}
 HERE = Path(__file__).resolve().parent
 
