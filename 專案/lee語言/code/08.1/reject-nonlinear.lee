@@ -1,6 +1,6 @@
 -- 8.1 1929年Presburger算術到omega
 -- 變數相乘超出 `omega` 的範圍
--- 應該被拒絕：leec check 08.1/reject-nonlinear.lee
+-- 應該被拒絕：lee check 08.1/reject-nonlinear.lee
 
 import Std.Arith
 

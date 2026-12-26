@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 
-leec build --target riscv64-virt -o "$tmp/twice" twice.lee
+lee build --target riscv64-virt -o "$tmp/twice" twice.lee
 timeout 60 qemu-system-riscv64 -machine virt -bios none -m 512M -nographic -kernel "$tmp/twice" < /dev/null | tr -d '\r'
 
 # expect: 6

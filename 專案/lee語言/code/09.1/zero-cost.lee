@@ -1,0 +1,12 @@
+-- 9.1 2018年量化型別論與抹除
+-- 帶著證明的結構，執行時只剩那個數
+-- 執行：lee run 09.1/zero-cost.lee
+
+structure Pos where
+  n : Nat
+  ok : 0 < n
+
+def halve (p : Pos) : Nat := p.n / 2
+
+def main : IO Unit := IO.println (toString (halve ⟨5, by decide⟩))
+-- expect: 2

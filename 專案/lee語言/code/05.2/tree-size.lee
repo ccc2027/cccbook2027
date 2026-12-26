@@ -1,6 +1,6 @@
 -- 5.2 歸納型別與遞迴子
 -- 一個宣告得到型別、建構子與遞迴子
--- 執行：leec run 05.2/tree-size.lee
+-- 執行：lee run 05.2/tree-size.lee
 
 inductive Tree where
   | leaf

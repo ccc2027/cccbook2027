@@ -1,9 +1,12 @@
 -- 4.3 定義預設不展開
 -- 把定義的等式交給 `simp`
--- 檢查：leec check 04.3/simp-lemma.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 04.3/simp-lemma.lee（通過時只印出 ok，表示證明成立）
 
 def f (n : Nat) : Nat := n + 1
 
 @[simp] theorem f_eq (n : Nat) : f n = n + 1 unfolding f := rfl
 
 theorem f_twice (n : Nat) : f (f n) = n + 1 + 1 := by simp
+
+-- 只用一次的話，直接把定義的名字交給 simp
+theorem f_five : f 5 = 6 := by simp [f]

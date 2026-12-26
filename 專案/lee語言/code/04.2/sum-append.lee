@@ -1,6 +1,6 @@
 -- 4.2 歸納法就是遞迴
 -- 串列總和與接續
--- 執行：leec run 04.2/sum-append.lee
+-- 執行：lee run 04.2/sum-append.lee
 
 import Std.List
 

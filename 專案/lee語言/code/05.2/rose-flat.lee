@@ -1,0 +1,27 @@
+-- 5.2 歸納型別與遞迴子
+-- 改寫成非巢狀的型別，就能遞迴也能證明
+-- 執行：lee run 05.2/rose-flat.lee
+
+-- 每個節點記著：自己的標籤、第一個孩子、下一個兄弟
+inductive Forest where
+  | nil
+  | node (label : Nat) (child : Forest) (next : Forest)
+
+def Forest.total : Forest → Nat
+  | .nil => 0
+  | .node n c s => n + c.total + s.total
+
+def Forest.zero : Forest → Forest
+  | .nil => .nil
+  | .node _ c s => .node 0 c.zero s.zero
+
+theorem total_zero : (f : Forest) → f.zero.total = 0
+    unfolding Forest.zero Forest.total
+  | .nil => rfl
+  | .node n c s => by
+    show 0 + c.zero.total + s.zero.total = 0
+    rw [total_zero c, total_zero s]
+    rfl
+
+#eval (Forest.node 1 (.node 2 .nil (.node 3 (.node 4 .nil .nil) .nil)) .nil).total
+-- expect: 10

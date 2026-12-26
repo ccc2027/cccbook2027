@@ -1,0 +1,41 @@
+-- 12.4 1973年Alto到Tauri的視窗程式
+-- 跳脫後的文字絕對沒有小於符號
+-- 執行：lee run 12.4/escape.lee
+
+import Std.List
+
+def escChar : Char → List Char
+  | '<' => ['\\', 'x', '3', 'c']
+  | '\'' => ['\\', '\'']
+  | '\\' => ['\\', '\\']
+  | '\n' => ['\\', 'n']
+  | c => [c]
+
+def esc : List Char → List Char
+  | [] => []
+  | c :: cs => escChar c ++ esc cs
+
+-- 沒有一個字元是 <
+def safe : List Char → Bool
+  | [] => true
+  | c :: cs => !(c == '<') && safe cs
+
+theorem safe_append (xs ys : List Char) : safe (xs ++ ys) = (safe xs && safe ys) := by
+  induction xs with
+  | nil => rw [List.nil_append, safe]
+  | cons x xs ih =>
+    rw [List.cons_append, safe, safe, ih]
+    cases x == '<' <;> rfl
+
+theorem escChar_safe (c : Char) : safe (escChar c) = true := by
+  unfold escChar
+  cases h : c == '<' <;> cases c == '\'' <;> cases c == '\\' <;> cases c == '\n' <;>
+    simp [safe, h]
+
+theorem esc_safe (s : List Char) : safe (esc s) = true := by
+  induction s with
+  | nil => simp [esc, safe]
+  | cons c cs ih => simp [esc, safe_append, escChar_safe, ih]
+
+#eval String.mk (esc "</script>' + bad".toList)
+-- expect: "\\x3c/script>\\' + bad"

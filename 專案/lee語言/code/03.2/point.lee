@@ -1,0 +1,29 @@
+-- 3.2 函數歸納型別與模式比對
+-- 結構、預設值與部分更新
+-- 執行：lee run 03.2/point.lee
+
+structure Point where
+  x : Nat
+  y : Nat := 0
+  deriving Repr, DecidableEq
+
+def p : Point := { x := 3 }
+
+#eval p
+#eval p.x
+#eval { p with y := 7 }
+#eval decide (p = { x := 3, y := 1 })
+-- expect: { x := 3, y := 0 }
+-- expect: 3
+-- expect: { x := 3, y := 7 }
+-- expect: false
+
+-- 在舊的結構上加欄位
+structure Point3 extends Point where
+  z : Nat
+  deriving Repr
+
+def q : Point3 := { x := 1, y := 2, z := 3 }
+
+#eval q.x + q.z
+-- expect: 4

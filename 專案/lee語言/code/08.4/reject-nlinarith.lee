@@ -1,0 +1,9 @@
+-- 8.4 1827年傅立葉消去法到linarith與grind
+-- 沒有給提示，它找不到需要的平方
+-- 應該被拒絕：lee check 08.4/reject-nlinarith.lee
+
+import Std.Rat
+
+theorem am_gm (x y : Rat) : 4 * (x * y) ≤ (x + y) * (x + y) := by
+  nlinarith
+-- error: no contradiction from the linear facts

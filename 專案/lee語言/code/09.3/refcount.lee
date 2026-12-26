@@ -1,6 +1,6 @@
 -- 9.3 2021年Perceus與不用垃圾收集的執行
 -- 同一個串列用兩次的參考計數
--- 執行：leec run 09.3/refcount.lee
+-- 執行：lee run 09.3/refcount.lee
 
 def len : List Nat → Nat
   | [] => 0

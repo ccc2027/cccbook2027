@@ -1,0 +1,33 @@
+-- 15.4 2012年AlexNet到張量編譯器
+-- 把磁帶編譯成 C，結果和直譯器完全相同
+-- 執行：bash 15.4/c-backend.sh
+-- needs: leeai clang
+-- run-by: c-backend.sh
+
+import Leeai
+import Leeai.Cpu
+
+open Leeai
+
+/-- 兩層的小網路與它的損失、梯度 -/
+def step : G (List Nat) := do
+  let x ← V.const (Tensor.randn [32, 8] 1.0 (Rng.seed 1)).1
+  let y ← V.const (Tensor.randn [32, 1] 1.0 (Rng.seed 2)).1
+  let w1 ← V.leaf (Tensor.randn [8, 16] 0.1 (Rng.seed 3)).1
+  let w2 ← V.leaf (Tensor.randn [16, 1] 0.1 (Rng.seed 4)).1
+  let h ← V.tanh (← V.matmul x w1)
+  let e ← V.sub (← V.matmul h w2) y
+  let loss ← V.mean (← V.square e)
+  return loss.id :: (← gradNodes loss [w1.id, w2.id])
+
+def main : IO Unit := do
+  let (outs, tape) := step.run
+  -- 看其中一個節點變成什麼
+  for (n, i) in tape.nodes.toList.zip (List.range tape.nodes.size) do
+    if n.op.name == "square" then IO.println (Cpu.kernelText tape i)
+  -- 產生、編譯、執行，逐位元和直譯器比較
+  let base := (← IO.getArgs).headD "tape"
+  let results ← Cpu.run tape outs base
+  let same := (outs.zip results).all fun (o, r) =>
+    (tape.vals.getD o Array.empty).toList == r.toList
+  IO.println s!"和直譯器逐位元相同：{same}"

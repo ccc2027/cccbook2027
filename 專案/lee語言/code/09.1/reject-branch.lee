@@ -1,6 +1,6 @@
 -- 9.1 2018年量化型別論與抹除
 -- 線性變數在每個分支都要用到
--- 應該被拒絕：leec check 09.1/reject-branch.lee
+-- 應該被拒絕：lee check 09.1/reject-branch.lee
 
 def pick (1 x : Nat) (b : Bool) : Nat := if b then x else x
 

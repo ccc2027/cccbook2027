@@ -8,9 +8,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 
-leec dump --ir twice.lee | grep -F '(def "len"' | sed -E 's/x[0-9]+/x/g'
-leec run twice.lee
-leec build -o "$tmp/twice" twice.lee
+lee dump --ir twice.lee | grep -F '(def "len"' | sed -E 's/x[0-9]+/x/g'
+lee run twice.lee
+lee build -o "$tmp/twice" twice.lee
 "$tmp/twice"
 
 # expect: (def "len" (fun (x) (case x (() (nat 0)) ((x x) (app (global "Nat.add") (app (global "len") x) (nat 1))))))

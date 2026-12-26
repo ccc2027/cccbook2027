@@ -1,6 +1,6 @@
 -- 4.2 歸納法就是遞迴
 -- `termination_by` 指定會變小的量
--- 執行：leec run 04.2/termination.lee
+-- 執行：lee run 04.2/termination.lee
 
 import Std.Arith
 
@@ -20,3 +20,6 @@ decreasing_by omega
 
 theorem half_zero : half 0 = 0 := by
   rw [half.eq_def]
+  rfl
+
+theorem half_three : half 3 = 1 := by simp [half.eq_def]

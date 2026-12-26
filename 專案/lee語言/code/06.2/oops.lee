@@ -1,6 +1,6 @@
 -- 6.2 公理商型別與古典邏輯
 -- 公理讓什麼都能證明，但逃不過報告
--- 檢查：leec check 06.2/oops.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 06.2/oops.lee（通過時只印出 ok，表示證明成立）
 
 axiom oops : False
 

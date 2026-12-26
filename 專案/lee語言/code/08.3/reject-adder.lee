@@ -1,6 +1,6 @@
 -- 8.3 1994年Pentium除法錯誤與位元向量證明
 -- 進位寫錯的加法器，附反例
--- 應該被拒絕：leec check 08.3/reject-adder.lee
+-- 應該被拒絕：lee check 08.3/reject-adder.lee
 
 import Std.BvDecide
 

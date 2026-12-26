@@ -1,0 +1,25 @@
+-- 15.2 自動微分與它的證明
+-- 用梯度看損失
+-- 執行：lee run 15.2/linear-regression.lee
+
+import Std.AD
+
+open AD
+
+def points : List (Int × Int) := [(0, 2), (1, 5), (2, 8), (3, 11)]
+
+/-- 損失：每個點的誤差平方和，變數 0 是 w，變數 1 是 b -/
+def loss : Expr :=
+  points.foldl (fun acc p =>
+    let err : Expr := .add (.add (.mul (.var 0) (.const p.1)) (.var 1)) (.neg (.const p.2))
+    .add acc (.mul err err)) (.const 0)
+
+def params (w b : Int) : Nat → Int := fun i => if i == 0 then w else b
+
+def main : IO Unit := do
+  for (w, b) in [((0 : Int), (0 : Int)), (3, 0), (3, 2)] do
+    let g := grad (params w b) loss
+    IO.println s!"w = {w}, b = {b}: 損失 {eval (params w b) loss}, 梯度 [{g 0}, {g 1}]"
+-- expect: w = 0, b = 0: 損失 214, 梯度 [-108, -52]
+-- expect: w = 3, b = 0: 損失 16, 梯度 [-24, -16]
+-- expect: w = 3, b = 2: 損失 0, 梯度 [0, 0]

@@ -1,6 +1,6 @@
 -- 4.3 定義預設不展開
 -- 只靠介面定理使用 `clamp`，不看它的內容
--- 執行：leec run 04.3/clamp.lee
+-- 執行：lee run 04.3/clamp.lee
 
 import Std.Arith
 

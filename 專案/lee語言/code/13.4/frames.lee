@@ -1,0 +1,52 @@
+-- 13.4 2026年用Lee寫的作業系統leeos
+-- 頁框配置器的帳永遠是平的
+-- 檢查：LEE_PATH=~/lee-projects/leeos/src lee check 13.4/frames.lee（通過時只印出 ok，表示證明成立）
+-- needs: leeos
+
+import Leeos.Vm
+import Std.Arith
+
+open Leeos.Vm
+
+theorem avail_mk (next limit : Nat) (free : List Nat) :
+    (⟨next, limit, free⟩ : Frames).avail = free.length + (limit - next)
+    unfolding Frames.avail := rfl
+
+theorem alloc_nil (next limit : Nat) :
+    (⟨next, limit, []⟩ : Frames).alloc =
+      if next < limit then some (next, ⟨next + 1, limit, []⟩) else none
+    unfolding Frames.alloc := rfl
+
+theorem alloc_cons (next limit q : Nat) (qs : List Nat) :
+    (⟨next, limit, q :: qs⟩ : Frames).alloc = some (q, ⟨next, limit, qs⟩)
+    unfolding Frames.alloc := rfl
+
+theorem length_cons (q : Nat) (qs : List Nat) : (q :: qs).length = qs.length + 1
+    unfolding List.length := rfl
+
+/-- 拿走一頁，剩下的就剛好少一頁：不會弄丟，也不會無中生有 -/
+theorem alloc_avail (f g : Frames) (p : Nat) (h : f.alloc = some (p, g)) :
+    f.avail = g.avail + 1 := by
+  cases f with
+  | mk next limit free =>
+    cases free with
+    | nil =>
+      rw [alloc_nil] at h
+      by_cases c : next < limit
+      · rw [if_pos c] at h
+        cases h
+        rw [avail_mk, avail_mk]
+        omega
+      · rw [if_neg c] at h
+        cases h
+    | cons q qs =>
+      rw [alloc_cons] at h
+      cases h
+      rw [avail_mk, avail_mk, length_cons]
+      omega
+
+/-- 歸還的那一頁，會是下一個被拿走的 -/
+example (f : Frames) (p : Nat) : (f.release p).alloc = some (p, f)
+    unfolding Frames.release := by
+  cases f with
+  | mk next limit free => exact alloc_cons next limit p free

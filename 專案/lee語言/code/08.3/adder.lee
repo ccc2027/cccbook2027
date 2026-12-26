@@ -1,6 +1,6 @@
 -- 8.3 1994年Pentium除法錯誤與位元向量證明
 -- 兩種 8 位元加法器完全相同
--- 檢查：leec check 08.3/adder.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 08.3/adder.lee（通過時只印出 ok，表示證明成立）
 
 import Std.BvDecide
 

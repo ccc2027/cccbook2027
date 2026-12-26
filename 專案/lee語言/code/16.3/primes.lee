@@ -1,0 +1,64 @@
+-- 16.3 從歐幾里得到leemath
+-- 歐幾里得：質數有無窮多個
+-- 檢查：lee check 16.3/primes.lee（通過時只印出 ok，表示證明成立）
+
+import Std.Dvd
+import Std.Arith
+import Std.Nat
+import Std.Classical
+
+/-- 質數：至少是 2，而且只有 1 和自己兩個因數 -/
+@[reducible] def Prime (p : Nat) : Prop := 2 ≤ p ∧ ∀ d, d ∣ p → d = 1 ∨ d = p
+
+def fact : Nat → Nat
+  | 0 => 1
+  | n + 1 => (n + 1) * fact n
+
+theorem fact_pos : (n : Nat) → 0 < fact n unfolding fact
+  | 0 => by decide
+  | n + 1 => Nat.mul_pos (by omega) (fact_pos n)
+
+/-- 1 到 n 的每個數都整除 n! -/
+theorem dvd_fact : (n d : Nat) → 0 < d → d ≤ n → d ∣ fact n unfolding fact
+  | 0, d, h, h' => by omega
+  | n + 1, d, h, h' => by
+    by_cases e : d = n + 1
+    · rw [e]
+      exact Nat.dvd_mul_right (n + 1) (fact n)
+    · exact Nat.dvd_trans (dvd_fact n d h (by omega)) (Nat.dvd_mul_left (fact n) (n + 1))
+
+/-- 每個大於 1 的數都有質因數。fuel 只是歸納用的上界 -/
+theorem prime_factor : (fuel n : Nat) → n ≤ fuel → 2 ≤ n → ∃ p, Prime p ∧ p ∣ n
+  | 0, n, h, h2 => by omega
+  | fuel + 1, n, h, h2 => by
+    cases Classical.em (∃ d, d ∣ n ∧ 2 ≤ d ∧ d < n) with
+    | inl c =>
+      obtain ⟨d, hd, d2, dn⟩ := c
+      obtain ⟨p, hp, pd⟩ := prime_factor fuel d (by omega) d2
+      exact ⟨p, hp, Nat.dvd_trans pd hd⟩
+    | inr c =>
+      refine ⟨n, ⟨h2, fun d hd => ?_⟩, Nat.dvd_refl n⟩
+      have le : d ≤ n := Nat.le_of_dvd (by omega) hd
+      have pos : d ≠ 0 := by
+        intro z
+        rw [z] at hd
+        obtain ⟨k, hk⟩ := Nat.dvd_def.mp hd
+        omega
+      by_cases d1 : d = 1
+      · exact Or.inl d1
+      · by_cases dn : d = n
+        · exact Or.inr dn
+        · exact absurd ⟨d, hd, by omega, by omega⟩ c
+
+/-- 歐幾里得：不管 n 多大，都有比它更大的質數 -/
+theorem infinitely_many_primes (n : Nat) : ∃ p, n < p ∧ Prime p := by
+  have pos := fact_pos n
+  obtain ⟨p, hp, hd⟩ := prime_factor (fact n + 1) (fact n + 1) (Nat.le_refl _) (by omega)
+  refine ⟨p, ?_, hp⟩
+  by_cases c : p ≤ n
+  · have h1 : p ∣ fact n := dvd_fact n p (by have := hp.1; omega) c
+    have h2 : p ∣ 1 := Nat.dvd_add_right hd h1
+    have h3 : p ≤ 1 := Nat.le_of_dvd (by decide) h2
+    have := hp.1
+    omega
+  · omega

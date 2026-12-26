@@ -1,6 +1,6 @@
 -- 8.2 1960年DPLL的源頭到可檢查的SAT證書
 -- 三隻鴿子放不進兩個洞
--- 檢查：leec check 08.2/pigeonhole.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 08.2/pigeonhole.lee（通過時只印出 ok，表示證明成立）
 
 import Std.Sat
 open Sat

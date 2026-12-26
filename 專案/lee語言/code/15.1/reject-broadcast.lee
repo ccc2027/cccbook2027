@@ -1,0 +1,15 @@
+-- 15.1 形狀寫在型別裡的張量
+-- 不會偷偷擴充形狀
+-- 應該被拒絕：LEE_PATH=~/lee-projects/leeai/src lee check 15.1/reject-broadcast.lee
+-- needs: leeai
+
+import Leeai.Exact.Tensor
+
+open Leeai.Exact
+
+-- (n, 1) 與 (n) 相減：NumPy 會擴充成 (n, n)，這裡不會
+def predictions : Matrix Nat 3 1 := Vec.fromList 3 [Vec.fromList 1 [5], Vec.fromList 1 [6], Vec.fromList 1 [7]]
+def targets : Vec Nat 3 := Vec.fromList 3 [4, 4, 4]
+
+def bad := Vec.zipWith (fun (a b : Nat) => a - b) predictions targets
+-- error: type mismatch

@@ -1,0 +1,6 @@
+import Util.Temp
+
+#eval toF 0
+#eval [20, 30].map toF
+-- expect: 32
+-- expect: [68, 86]

@@ -1,0 +1,40 @@
+-- 13.4 2026年用Lee寫的作業系統leeos
+-- 核心建的分頁表，由硬體的模型來查
+-- 執行：LEE_PATH=~/lee-projects/leeos/src lee run 13.4/paging.lee
+-- needs: leeos
+
+import Leeos.Vm
+
+open Leeos.Vm
+
+/-- 建一個位址空間，把程式放在 0x40000000（可讀可執行），資料放在下一頁（可讀可寫） -/
+def build : Option ((Nat → Nat) × Nat) :=
+  match newSpace (Frames.init 589824 589832) with
+  | none => none
+  | some (root, o) =>
+    let w := apply (fun _ => 12345) o      -- 一開始的記憶體是垃圾
+    match map w root 1073741824 600000 (fR + fX + fU) o.frames with
+    | none => none
+    | some o =>
+      let w := apply w o
+      match map w root 1073745920 600001 (fR + fW + fU) o.frames with
+      | none => none
+      | some o => some (apply w o, root)
+
+def ask (w : Nat → Nat) (root va : Nat) (acc : Rv64.Access) : String :=
+  match Rv64.translate ⟨0, fun _ => 0, bytes w⟩ (satp root) va acc true with
+  | some a => s!"頁 {a / 4096} 偏移 {a % 4096}"
+  | none => "分頁錯誤"
+
+def main : IO Unit := do
+  match build with
+  | none => IO.println "記憶體不足"
+  | some (w, root) =>
+    IO.println s!"執行程式：{ask w root 1073741828 .fetch}"
+    IO.println s!"改寫程式：{ask w root 1073741828 .store}"
+    IO.println s!"寫入資料：{ask w root 1073746000 .store}"
+    IO.println s!"碰核心：{ask w root 2147483648 .load}"
+-- expect: 執行程式：頁 600000 偏移 4
+-- expect: 改寫程式：分頁錯誤
+-- expect: 寫入資料：頁 600001 偏移 80
+-- expect: 碰核心：分頁錯誤

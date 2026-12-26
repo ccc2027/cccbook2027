@@ -1,6 +1,6 @@
 -- 5.2 歸納型別與遞迴子
 -- 如果第一個宣告可以通過，後面兩行就證明了 False
--- 應該被拒絕：leec check 05.2/reject-paradox.lee
+-- 應該被拒絕：lee check 05.2/reject-paradox.lee
 
 inductive Bad where
   | mk (f : Bad → False)

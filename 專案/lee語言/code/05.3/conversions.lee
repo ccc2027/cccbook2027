@@ -1,6 +1,6 @@
 -- 5.3 定義相等的判定
 -- β、ι、ζ、η 與證明無關
--- 檢查：leec check 05.3/conversions.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 05.3/conversions.lee（通過時只印出 ok，表示證明成立）
 
 theorem beta : (fun (x : Nat) => x + 1) 4 = 5 := rfl
 theorem iota : (match (some 3 : Option Nat) with | some n => n | none => 0) = 3 := rfl

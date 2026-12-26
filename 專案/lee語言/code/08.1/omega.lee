@@ -1,6 +1,6 @@
 -- 8.1 1929年Presburger算術到omega
 -- 線性算術：不等式、減法、餘數與除法
--- 檢查：leec check 08.1/omega.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 08.1/omega.lee（通過時只印出 ok，表示證明成立）
 
 import Std.Arith
 

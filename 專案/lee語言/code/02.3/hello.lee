@@ -1,6 +1,6 @@
 -- 2.3 2026年Lee的誕生與設計原則
 -- 第一個程式
--- 執行：leec run 02.3/hello.lee
+-- 執行：lee run 02.3/hello.lee
 
 def main : IO Unit := do
   IO.println "hello, world"

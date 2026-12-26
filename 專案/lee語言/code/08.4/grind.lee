@@ -1,0 +1,14 @@
+-- 8.4 1827年傅立葉消去法到linarith與grind
+-- 絕對值的三個基本性質，一個字解決
+-- 檢查：lee check 08.4/grind.lee（通過時只印出 ok，表示證明成立）
+
+import Std.Rat
+
+def rabs (x : Rat) : Rat := if 0 ≤ x then x else -x
+
+theorem rabs_nonneg (x : Rat) : 0 ≤ rabs x := by grind [rabs]
+
+-- 三角不等式：三個 if，八種情況
+theorem rabs_add (x y : Rat) : rabs (x + y) ≤ rabs x + rabs y := by grind [rabs]
+
+theorem rabs_mul (x y : Rat) : rabs (x * y) = rabs x * rabs y := by grind [rabs]

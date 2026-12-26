@@ -8,8 +8,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 
-leec report smt.lee | sed -n '1,2p'
-leec dump --core --all smt.lee > "$tmp/smt.core"
+lee report smt.lee | sed -n '1,2p'
+lee dump --core --all smt.lee > "$tmp/smt.core"
 lee-check "$tmp/smt.core" || echo "lee-check 拒絕"
 
 # expect: axioms:

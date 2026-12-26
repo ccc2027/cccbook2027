@@ -1,6 +1,6 @@
 -- 4.2 歸納法就是遞迴
 -- 同一條定理，直接寫成遞迴函數
--- 檢查：leec check 04.2/zero-add-recursion.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 04.2/zero-add-recursion.lee（通過時只印出 ok，表示證明成立）
 
 theorem zero_add_rec : (n : Nat) → 0 + n = n
   | 0 => rfl

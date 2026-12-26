@@ -1,0 +1,10 @@
+-- 11.3 2026年從1.0的凍結到2.0的破壞
+-- 只有證明用到、敘述沒提到的假設，不會自動加入
+-- 應該被拒絕：lee check 11.3/reject-variable.lee
+
+section
+variable (n : Nat) (h : n = 5)
+
+theorem use_h : n + 1 = 6 := by rw [h]
+end
+-- error: unknown identifier `h`

@@ -1,0 +1,14 @@
+-- 10.2 1968年正規表示式到可以證明的編碼往返
+-- CSV 的引號規則與往返定理
+-- 執行：lee run 10.2/csv.lee
+
+import Std.Csv
+
+def table : List (List String) := [["名稱", "說明"], ["a,b", "他說\"好\""]]
+
+#eval Csv.render table
+-- expect: "名稱,說明\n\"a,b\",\"他說\"\"好\"\"\"\n"
+
+theorem csv_round_trip (rows : List (List String))
+    (h : ∀ row, row ∈ rows → row ≠ []) :
+    Csv.parse (Csv.render rows) = some rows := Csv.parse_render rows h

@@ -1,0 +1,14 @@
+-- 10.3 1973年Unix管線到網路服務
+-- 一個 HTTP 服務，回答兩個請求後結束
+-- 執行：bash 10.3/server.sh
+-- run-by: server.sh
+
+import Std.Http
+
+def handler (r : Http.Request) : IO Http.Response := do
+  IO.println s!"收到 {r.method} {r.path}"
+  return Http.Response.text 200 s!"你要的是 {r.path}\n"
+
+-- 最後一個參數是要回答幾個請求；none 表示一直做下去
+def main : IO Unit :=
+  Http.serveConcurrent "127.0.0.1" 18473 handler (some 2)

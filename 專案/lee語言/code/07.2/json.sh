@@ -6,6 +6,6 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-leec check --json reject-json.lee || true
+lee check --json reject-json.lee || true
 
 # expect: {"file":"reject-json.lee","line":5,"col":26,"severity":"error","message":"type mismatch\n  true\nhas type\n  Bool\nbut is expected to have type\n  Nat"}

@@ -1,0 +1,25 @@
+-- 12.4 1973年Alto到Tauri的視窗程式
+-- 視窗裡的計數器：按鈕由網頁畫，數字由 Lee 算
+-- 檢查型別：LEE_PATH=~/lee-projects/leegui/src lee check 12.4/counter-window.lee
+-- needs: leegui
+-- check-only: 視窗只能在 macOS 上打開
+
+import GUI
+
+def page : String :=
+  "<button onclick=\"show('dec')\">−1</button> <span id=\"count\">0</span>
+   <button onclick=\"show('inc')\">+1</button>
+   <script>" ++ GUI.leeCallScript ++ "
+     async function show(cmd) {
+       document.getElementById('count').textContent = await leeCall(cmd);
+     }
+   </script>"
+
+def main : IO Unit := do
+  let counter ← IO.mkRef (0 : Nat)
+  GUI.run { title := "計數器", html := page } fun cmd _ => do
+    match cmd with
+    | "inc" => counter.modify (· + 1)
+    | "dec" => counter.modify (· - 1)
+    | _ => pure ()
+    return toString (← counter.get)

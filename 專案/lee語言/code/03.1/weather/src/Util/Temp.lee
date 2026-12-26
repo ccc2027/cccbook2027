@@ -1,0 +1,5 @@
+/-- 攝氏換華氏，四捨五入到整數。 -/
+def toF (c : Nat) : Nat := (c * 9 + 162) / 5
+
+/-- 水在 212 度沸騰。 -/
+theorem boil : toF 100 = 212 unfolding toF := rfl

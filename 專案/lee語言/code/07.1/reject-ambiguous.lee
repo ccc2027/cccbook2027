@@ -1,6 +1,6 @@
 -- 7.1 雙向型別檢查與合一
 -- 答案不只一個時不猜
--- 應該被拒絕：leec check 07.1/reject-ambiguous.lee
+-- 應該被拒絕：lee check 07.1/reject-ambiguous.lee
 
 theorem amb : ∃ f : Nat → Nat, f 3 = 3 := ⟨_, rfl⟩
 -- error: could not infer: `?m4 3` =?= `3`

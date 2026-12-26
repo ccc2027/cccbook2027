@@ -1,0 +1,19 @@
+-- 10.2 1968年正規表示式到可以證明的編碼往返
+-- 編碼與解碼：正確的解得回來，過長編碼被拒絕
+-- 執行：lee run 10.2/utf8.lee
+
+import Std.Utf8
+import Std.Hex
+
+#eval Hex.encode (Utf8.encode "é中")
+#eval Utf8.decode (Utf8.encode "é中")
+-- expect: "c3a9e4b8ad"
+-- expect: some "é中"
+
+-- 用兩個位元組偷渡一個 NUL：拒絕
+#eval Utf8.decode #[0xC0, 0x80]
+-- expect: none
+
+-- 對所有的合法字串，編碼再解碼一定回到原本的字串
+theorem round_trip (s : String) (h : ∀ c, c ∈ s.data → Utf8.Valid c) :
+    Utf8.decode (Utf8.encode s) = some s := Utf8.decode_encode s h

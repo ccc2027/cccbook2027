@@ -1,0 +1,14 @@
+-- 14.4 1985年FPGA到用Lee寫的合成工具leeda
+-- 4 個位元和 8 個位元不能相加
+-- 應該被拒絕：LEE_PATH=~/lee-projects/leeda/src lee check 14.4/reject-width.lee
+-- needs: leeda
+
+import Leeda
+open Leeda
+
+def m : Module := Module.build "m" do
+  let a ← input "a" 4
+  let b ← input "b" 8
+  output "y" (a + b)
+-- error: type mismatch
+-- error: Leeda.Sig 8

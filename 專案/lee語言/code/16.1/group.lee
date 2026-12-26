@@ -1,0 +1,28 @@
+-- 16.1 1899年希爾伯特的幾何學基礎
+-- 只要求左邊的公理，推得出右邊
+-- 檢查：lee check 16.1/group.lee（通過時只印出 ok，表示證明成立）
+
+/-- 較省的公理：只要求左單位元與左反元素 -/
+class LeftGroup (G : Type) where
+  op : G → G → G
+  e : G
+  inv : G → G
+  assoc : ∀ a b c, op (op a b) c = op a (op b c)
+  left_id : ∀ a, op e a = a
+  left_inv : ∀ a, op (inv a) a = e
+
+namespace LeftGroup
+variable {G : Type} [LeftGroup G]
+
+/-- 左反元素也是右反元素 -/
+theorem right_inv (a : G) : op a (inv a) = e := by
+  have h : op (inv (inv a)) (inv a) = (e : G) := left_inv (inv a)
+  calc op a (inv a) = op e (op a (inv a)) := (left_id _).symm
+    _ = op (op (inv (inv a)) (inv a)) (op a (inv a)) := by rw [h]
+    _ = op (inv (inv a)) (op (op (inv a) a) (inv a)) := by rw [assoc, assoc]
+    _ = e := by rw [left_inv, left_id, h]
+
+/-- 左單位元也是右單位元 -/
+theorem right_id (a : G) : op a e = a := by
+  rw [← left_inv a, ← assoc, right_inv, left_id]
+end LeftGroup

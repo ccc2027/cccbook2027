@@ -1,0 +1,9 @@
+-- 7.3 巨集與用Lee寫的tactic
+-- 前端用 Lee 重寫的 `ring`
+-- 檢查：lee check 07.3/ring-in-lee.lee（通過時只印出 ok，表示證明成立）
+
+import Std.MetaRing
+
+theorem square (a b : Nat) :
+    (a + b) * (a + b) = a * a + 2 * a * b + b * b := by
+  run_tac Meta.ringNat

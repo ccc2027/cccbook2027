@@ -1,0 +1,24 @@
+-- 14.1 1984年muFP到Clash電路就是函數
+-- 邊緣偵測與累加器
+-- 執行：lee run 14.1/mealy.lee
+
+import Std.Hw
+
+open Hw
+
+/-- 邊緣偵測：輸入從 false 變 true 的那個週期，輸出 true -/
+def rising (en : Signal sys Bool) : Signal sys Bool :=
+  mealy (fun (prev : Bool) (x : Bool) => (x, x && !prev)) false en
+
+/-- 累加器：清除優先於累加 -/
+def accum (i : Signal sys (Bool × Nat)) : Signal sys Nat :=
+  mealy (fun (acc : Nat) (p : Bool × Nat) => (if p.1 then 0 else acc + p.2, acc)) 0 i
+
+def main : IO Unit := do
+  let btn : Signal sys Bool := ⟨fun t => t % 4 == 1 || t % 4 == 2⟩
+  IO.println (toString (btn.sample 8))
+  IO.println (toString ((rising btn).sample 8))
+  IO.println (toString ((accum ⟨fun t => (t == 4, t)⟩).sample 8))
+-- expect: [false, true, true, false, false, true, true, false]
+-- expect: [false, true, false, false, false, true, false, false]
+-- expect: [0, 0, 1, 3, 6, 0, 5, 11]

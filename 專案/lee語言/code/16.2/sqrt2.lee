@@ -1,0 +1,40 @@
+-- 16.2 1821年柯西的極限
+-- 沒有分數的平方等於 2：無窮遞降
+-- 檢查：lee check 16.2/sqrt2.lee（通過時只印出 ok，表示證明成立）
+
+import Std.Arith
+import Std.Ring
+import Std.Nat
+
+theorem even_of_sq (p : Nat) (h : p * p % 2 = 0) : p % 2 = 0 := by
+  by_cases c : p % 2 = 0
+  · exact c
+  · have e : p = 2 * (p / 2) + 1 := by omega
+    have : p * p = 2 * (2 * (p / 2) * (p / 2) + 2 * (p / 2)) + 1 := by
+      calc p * p = (2 * (p / 2) + 1) * (2 * (p / 2) + 1) := by rw [← e]
+        _ = 2 * (2 * (p / 2) * (p / 2) + 2 * (p / 2)) + 1 := by ring
+    omega
+
+/-- 沒有正整數 p、q 滿足 p² = 2q²：無窮遞降 -/
+theorem no_sqrt2 : (n p q : Nat) → q ≤ n → p * p = 2 * (q * q) → q = 0
+  | 0, _, _, h, _ => by omega
+  | n + 1, p, q, h, e => by
+    have hp : p % 2 = 0 := even_of_sq p (by omega)
+    have ep : p = 2 * (p / 2) := by omega
+    have e2 : q * q = 2 * (p / 2 * (p / 2)) := by
+      have : 2 * (p / 2) * (2 * (p / 2)) = 2 * (q * q) := by rw [← ep]; exact e
+      have r : 2 * (p / 2) * (2 * (p / 2)) = 2 * (2 * (p / 2 * (p / 2))) := by ring
+      omega
+    by_cases c : q = 0
+    · exact c
+    · have lt : p / 2 < q := by
+        by_cases k : p / 2 < q
+        · exact k
+        · have m : q * q ≤ p / 2 * (p / 2) := Nat.mul_le_mul (by omega) (by omega)
+          have : q * q = 0 := by omega
+          have : 1 * 1 ≤ q * q := Nat.mul_le_mul (by omega) (by omega)
+          omega
+      have z : p / 2 = 0 := no_sqrt2 n q (p / 2) (by omega) e2
+      rw [z] at e2
+      have : 1 * 1 ≤ q * q := Nat.mul_le_mul (by omega) (by omega)
+      omega

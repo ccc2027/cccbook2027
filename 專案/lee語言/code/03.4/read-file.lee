@@ -1,0 +1,13 @@
+-- 3.4 類別與do記法
+-- 讀檔失敗是一個值，不是例外
+-- 執行：lee run 03.4/read-file.lee
+
+def main : IO Unit := do
+  match ← IO.FS.readFile "no-such-file.txt" with
+  | .ok text => IO.println s!"{text.lines.length} 行"
+  | .error e =>
+    match e.kind with
+    | .notFound => IO.println s!"找不到 {e.path}"
+    | _ => IO.println s!"其他錯誤：{e}"
+
+-- expect: 找不到 no-such-file.txt

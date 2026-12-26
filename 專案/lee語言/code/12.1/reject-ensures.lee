@@ -1,0 +1,9 @@
+-- 12.1 1969年霍爾邏輯與合約
+-- 合約本身不成立
+-- 應該被拒絕：lee check 12.1/reject-ensures.lee
+
+import Std.Arith
+
+def half (n : Nat) : Nat
+    ensures result + result = n := n / 2
+-- error: the contract of `half` does not hold

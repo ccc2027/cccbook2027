@@ -1,6 +1,6 @@
 -- 9.1 2018年量化型別論與抹除
 -- 次數 0 的長度
--- 執行：leec run 09.1/zero-index.lee
+-- 執行：lee run 09.1/zero-index.lee
 
 -- 0 次的 n 可以出現在型別與證明裡
 def len {α : Type} (0 n : Nat) (xs : List α) (_ : xs.length = n) : Nat := xs.length

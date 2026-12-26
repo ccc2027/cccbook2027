@@ -1,0 +1,48 @@
+-- 16.2 1821年柯西的極限
+-- 極限的定義與三條定理
+-- 檢查：lee check 16.2/limits.lee（通過時只印出 ok，表示證明成立）
+
+import Std.Rat
+
+/-- 柯西與魏爾施特拉斯：不管 ε 多小，都找得到 δ -/
+def TendsTo (f : Rat → Rat) (a L : Rat) : Prop :=
+  ∀ ε, 0 < ε → ∃ δ, 0 < δ ∧ ∀ x, a - δ < x → x < a + δ → L - ε < f x ∧ f x < L + ε
+
+theorem lim_id (a : Rat) : TendsTo (fun x => x) a a unfolding TendsTo :=
+  fun ε h => ⟨ε, h, fun _ h1 h2 => ⟨h1, h2⟩⟩
+
+theorem lim_const (c a : Rat) : TendsTo (fun _ => c) a c unfolding TendsTo := by
+  intro ε h
+  exact ⟨1, by decide, fun _ _ _ => ⟨by linarith, by linarith⟩⟩
+
+theorem lim_add {f g : Rat → Rat} {a L M : Rat} (hf : TendsTo f a L) (hg : TendsTo g a M) :
+    TendsTo (fun x => f x + g x) a (L + M) unfolding TendsTo := by
+  intro ε h
+  have h' : 0 < ε / 2 := by linarith
+  obtain ⟨δ₁, p₁, h₁⟩ := hf (ε / 2) h'
+  obtain ⟨δ₂, p₂, h₂⟩ := hg (ε / 2) h'
+  by_cases c : δ₁ ≤ δ₂
+  · refine ⟨δ₁, p₁, fun x l r => ?_⟩
+    have u := h₁ x l r
+    have v := h₂ x (by linarith) (by linarith)
+    exact ⟨by linarith [u.1, v.1], by linarith [u.2, v.2]⟩
+  · refine ⟨δ₂, p₂, fun x l r => ?_⟩
+    have u := h₁ x (by linarith) (by linarith)
+    have v := h₂ x l r
+    exact ⟨by linarith [u.1, v.1], by linarith [u.2, v.2]⟩
+
+/-- x² 在 3 附近趨近 9 -/
+theorem lim_sq : TendsTo (fun x => x * x) 3 9 unfolding TendsTo := by
+  intro ε h
+  by_cases c : ε ≤ 7
+  · refine ⟨ε / 7, by linarith, fun x l r => ?_⟩
+    have : 3 - 1 ≤ x := by linarith
+    have : x ≤ 3 + 1 := by linarith
+    constructor
+    · nlinarith
+    · nlinarith
+  · refine ⟨1, by decide, fun x l r => ?_⟩
+    constructor
+    · have : 0 < (x - 2) * (x + 2) := by nlinarith
+      nlinarith
+    · nlinarith

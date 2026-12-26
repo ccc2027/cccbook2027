@@ -1,0 +1,20 @@
+-- 10.3 1973年Unix管線到網路服務
+-- 檔案：寫入、附加、列出、刪除
+-- 執行：lee run 10.3/files.lee
+
+def main : IO Unit := do
+  let dir := Path.join (← IO.currentDir) "lee-book-tmp"
+  let file := Path.join dir "notes.txt"
+  -- ofExcept：成功就取出內容，失敗就印出原因並結束程式
+  IO.ofExcept (← IO.FS.createDirAll dir)
+  IO.ofExcept (← IO.FS.writeFile file "第一行\n")
+  IO.ofExcept (← IO.FS.appendFile file "第二行\n")
+  let text ← IO.ofExcept (← IO.FS.readFile file)
+  IO.println s!"{text.lines.length} 行"
+  IO.println s!"{← IO.ofExcept (← IO.FS.readDir dir)}"
+  IO.ofExcept (← IO.FS.removeAll dir)
+  IO.println s!"還在嗎？{← IO.FS.exists dir}"
+
+-- expect: 2 行
+-- expect: [notes.txt]
+-- expect: 還在嗎？false

@@ -1,6 +1,6 @@
 -- 4.1 從證明項到tactic
 -- 直接寫證明項
--- 檢查：leec check 04.1/proof-terms.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 04.1/proof-terms.lee（通過時只印出 ok，表示證明成立）
 
 theorem modus (p q : Prop) (hp : p) (h : p → q) : q := h hp
 
@@ -8,3 +8,6 @@ theorem both (p q : Prop) (hp : p) (h : p → q) : q ∧ p := ⟨h hp, hp⟩
 
 -- 存在：給一個例子，加上它符合條件的證明
 theorem exists_two : ∃ n : Nat, n + n = 4 := ⟨2, rfl⟩
+
+theorem sum_eq (a b c d : Nat) (h1 : a = c) (h2 : b = d) : a + b = c + d :=
+  Eq.trans (congrArg (fun x => x + b) h1) (congrArg (fun y => c + y) h2)

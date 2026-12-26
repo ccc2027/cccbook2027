@@ -1,0 +1,18 @@
+-- 3.4 類別與do記法
+-- `for`、`break`、`continue` 與可變變數
+-- 執行：lee run 03.4/primes.lee
+
+def primes (n : Nat) : List Nat := Id.run do
+  let mut out := []
+  for i in List.range n do
+    if i < 2 then continue
+    let mut isPrime := true
+    for p in out do
+      if i % p == 0 then
+        isPrime := false
+        break
+    if isPrime then out := out ++ [i]
+  return out
+
+#eval primes 30
+-- expect: [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]

@@ -1,6 +1,6 @@
 -- 8.2 1960年DPLL的源頭到可檢查的SAT證書
 -- 公式有解時，回報找到的解
--- 應該被拒絕：leec check 08.2/reject-satisfiable.lee
+-- 應該被拒絕：lee check 08.2/reject-satisfiable.lee
 
 import Std.Sat
 open Sat

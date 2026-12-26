@@ -1,6 +1,6 @@
 -- 2.1 1960年垃圾收集與參考計數的分歧
 -- 同一個串列用兩次，參考計數要加一
--- 執行：leec run 02.1/count-uses.lee
+-- 執行：lee run 02.1/count-uses.lee
 
 def len : List Nat → Nat
   | [] => 0

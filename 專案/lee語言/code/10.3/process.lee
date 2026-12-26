@@ -1,0 +1,18 @@
+-- 10.3 1973年Unix管線到網路服務
+-- 呼叫別的程式，把輸入交給它
+-- 執行：lee run 10.3/process.lee
+
+def main : IO Unit := do
+  -- 相當於 printf 'b\na\nc\n' | sort
+  match ← IO.Process.run { cmd := "sort", stdin := "b\na\nc\n" } with
+  | .ok out => IO.print out
+  | .error e => IO.println s!"{e}"
+  -- 找不到程式也是一個值
+  match ← IO.Process.run { cmd := "no-such-command" } with
+  | .ok _ => IO.println "？"
+  | .error e => IO.println s!"{e.kind == .notFound}"
+
+-- expect: a
+-- expect: b
+-- expect: c
+-- expect: true

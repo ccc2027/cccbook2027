@@ -1,6 +1,6 @@
 -- 7.1 雙向型別檢查與合一
 -- 檢查方向：型別由外往內傳
--- 執行：leec run 07.1/check-mode.lee
+-- 執行：lee run 07.1/check-mode.lee
 
 -- 檢查方向：從 List Nat → Nat 知道 x 是 List Nat
 def len : List Nat → Nat := fun x => x.length

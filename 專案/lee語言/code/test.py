@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
 """執行 code/ 裡的全部範例，逐行比對註解裡寫的預期輸出。
 
-本書固定使用 lee v0.126（提交 c306a2e）。在 lee 專案裡切換並建置：
-    git checkout c306a2e && cargo build --release
+本書固定使用 lee 2.4.0：
+    cargo install lee@2.4.0 lee-check@2.4.0
 
 用法（在 code/ 資料夾裡）：
     python3 test.py                      全部
-    python3 test.py 03.1 09              只跑這幾篇或這幾章
-    python3 test.py --lee ~/lee          指定 lee 專案的位置
+    python3 test.py 03.2 09              只跑這幾篇或這幾章
+    python3 test.py --projects ~/lee-projects   姊妹專案 leeos、leeda、leeai 等放在哪裡
 
 規則：
     -- expect: 文字    執行後應該印出的一行；全部的行都要相同，順序也要相同
     -- error: 文字     這個檔案應該被拒絕，而且錯誤訊息裡有這段文字
-    -- needs: 工具     需要額外的工具；沒有安裝就列為「未測試」，不算通過
+    -- needs: 名稱     需要額外的工具或姊妹專案；沒有就列為「未測試」，不算通過
     -- ffi: 檔名       執行時一起載入的 C 檔
     -- checked-by: 檔名  輸出由這個 .sh 檔比對
     -- run-by: 檔名   不能直接執行，這裡只檢查型別，由這個 .sh 檔編譯後執行
+    -- check-only: 原因  只檢查型別，沒有執行
 有 main 的程式另外會編譯成執行檔，結果必須和虛擬機相同（--no-native 可以跳過）。
 .sh 檔用 bash 執行，規則相同，只是註解記號換成 #。
 任何一項失敗，結束代碼就是 1。
@@ -23,7 +24,10 @@
 import argparse, concurrent.futures as cf, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
-VERSION, COMMIT = "0.126.0", "c306a2e"      # 本書使用的 lee 版本
+VERSION = "2.4.0"                       # 本書使用的 lee 版本
+PROJECTS = {                            # 姊妹專案與本書使用的提交
+    "leeos": "1b5e66b", "leeda": "b4d2eb1", "leeai": "3221c42", "leemath": "4b17494",
+    "leegui": "88d6d74"}
 HERE = Path(__file__).resolve().parent
 
 
@@ -39,8 +43,10 @@ def call(args, env, timeout):
 
 
 def has(tool, env):
-    if tool == "lee-source":
-        return (Path(env["LEE_PATH"]) / "../tests/run").is_dir()
+    if tool in PROJECTS:
+        return (Path(env["LEE_PROJECTS"]) / tool / "src").is_dir()
+    if tool == "lee-source":       # lee 自己的儲存庫
+        return (Path(env["LEE_PROJECTS"]) / "lee" / "tests").is_dir()
     if tool == "riscv-newlib":     # 有些發行版的交叉編譯器不附 C 函式庫
         cc = env.get("LEE_TARGET_CC", "riscv64-unknown-elf-gcc")
         return shutil.which(cc, path=env["PATH"]) is not None and subprocess.run(
@@ -58,9 +64,13 @@ def differ(got, expect):
 def test(path, env, timeout, native):
     """回傳 (結果, 說明)；結果是 ok、fail 或 skip。"""
     text = path.read_text(encoding="utf-8")
-    missing = [t for n in tags(text, "needs") for t in n.split() if not has(t, env)]
+    needs = [t for n in tags(text, "needs") for t in n.split()]
+    missing = [t for t in needs if not has(t, env)]
     if missing:
         return "skip", "缺少 " + "、".join(missing)
+    libs = [str(Path(env["LEE_PROJECTS"]) / t / "src") for t in needs if t in PROJECTS]
+    if libs and path.suffix == ".lee":
+        env = {**env, "LEE_PATH": os.pathsep.join(libs)}
     expect, errors = tags(text, "expect"), tags(text, "error")
 
     if path.suffix == ".sh":
@@ -76,18 +86,22 @@ def test(path, env, timeout, native):
         return ("fail", bad) if bad else ("ok", "")
 
     if errors:
-        code, out, err = call(["leec", "check", path], env, timeout)
+        code, out, err = call(["lee", "check", path], env, timeout)
         if code != 1:
             return "fail", f"應該被拒絕（結束代碼 1），實際是 {code}\n{out}{err}"
         lost = [e for e in errors if e not in out + err]
         return ("fail", f"錯誤訊息裡沒有：{lost}\n{out}{err}") if lost else ("ok", "")
 
     if tags(text, "run-by"):
-        code, out, err = call(["leec", "check", path], env, timeout)
+        code, out, err = call(["lee", "check", path], env, timeout)
         return ("fail", f"結束代碼 {code}\n{out}{err}") if code else ("ok", "只檢查型別，由腳本執行")
 
+    if tags(text, "check-only"):
+        code, out, err = call(["lee", "check", path], env, timeout)
+        return ("fail", f"結束代碼 {code}\n{out}{err}") if code else ("ok", "只檢查型別")
+
     ffi = [x for f in tags(text, "ffi") for x in ("--ffi", path.parent / f)]
-    code, out, err = call(["leec", "run", *ffi, path], env, timeout)
+    code, out, err = call(["lee", "run", *ffi, path], env, timeout)
     if code:
         return "fail", f"結束代碼 {code}\n{out}{err}"
     if not tags(text, "checked-by"):
@@ -96,12 +110,12 @@ def test(path, env, timeout, native):
             return "fail", bad
 
     if native and re.search(r"^def main\b", text, re.M):
-        code, vm, err = call(["leec", "run", "--no-eval", *ffi, path], env, timeout)
+        code, vm, err = call(["lee", "run", "--no-eval", *ffi, path], env, timeout)
         if code:
             return "fail", f"只執行 main 時，結束代碼 {code}\n{err}"
         with tempfile.TemporaryDirectory() as tmp:
             exe = Path(tmp) / "program"
-            code, out, err = call(["leec", "build", *ffi, "-o", exe, path], env, timeout)
+            code, out, err = call(["lee", "build", *ffi, "-o", exe, path], env, timeout)
             if code:
                 return "fail", f"編譯失敗\n{out}{err}"
             code, out, err = call([exe], env, timeout)
@@ -118,7 +132,7 @@ def compare_articles(prefix):
         num = md.name[:4]
         if prefix and not any(num.startswith(x) for x in prefix):
             continue
-        files = [p.read_text(encoding="utf-8") for p in sorted((HERE / num).glob("*.lee"))]
+        files = [p.read_text(encoding="utf-8") for p in sorted((HERE / num).glob("**/*.lee"))]
         for m in re.finditer(r"^```lee\n(.*?)^```$", md.read_text(encoding="utf-8"), re.M | re.S):
             block = m[1]
             if block.startswith(("-- 摘自", "-- 規劃中")):
@@ -133,32 +147,32 @@ def compare_articles(prefix):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("prefix", nargs="*", help="只測試這幾篇，例如 03.1 或 09")
-    ap.add_argument("--lee", help="lee 專案的位置（用它的 target/release 與 lib）")
+    ap.add_argument("prefix", nargs="*", help="只測試這幾篇，例如 03.2 或 09")
+    ap.add_argument("--projects", default=os.environ.get("LEE_PROJECTS", "~/lee-projects"),
+                    help="姊妹專案放在哪個資料夾（預設 ~/lee-projects）")
     ap.add_argument("--no-native", action="store_true", help="不編譯成執行檔")
     ap.add_argument("--jobs", type=int, default=min(6, os.cpu_count() or 1))
-    ap.add_argument("--timeout", type=int, default=300, help="每一步的秒數上限")
+    ap.add_argument("--timeout", type=int, default=600, help="每一步的秒數上限")
     a = ap.parse_args()
 
-    env = dict(os.environ)
-    if a.lee:
-        root = Path(a.lee).expanduser().resolve()
-        env["PATH"] = f"{root / 'target/release'}{os.pathsep}{env['PATH']}"
-        env["LEE_PATH"] = str(root / "lib")
-    if not shutil.which("leec", path=env["PATH"]):
-        sys.exit("找不到 leec。請用 --lee 指定 lee 專案的位置，或把 leec 放進 PATH。")
-    if "LEE_PATH" not in env:
-        sys.exit("沒有設定 LEE_PATH（lee 專案的 lib 資料夾）。也可以用 --lee 指定專案的位置。")
-    native = not a.no_native and (shutil.which("cc", path=env["PATH"]) is not None)
+    env = {**os.environ, "LEE_PROJECTS": str(Path(a.projects).expanduser().resolve())}
+    if not shutil.which("lee"):
+        sys.exit("找不到 lee。請執行 cargo install lee@2.4.0，並把 ~/.cargo/bin 放進 PATH。")
+    native = not a.no_native and shutil.which("cc") is not None
 
     files = [p for p in sorted(HERE.glob("*/*")) if p.suffix in (".lee", ".sh")
              and (not a.prefix or any(p.parent.name.startswith(x) for x in a.prefix))]
     if not files:
         sys.exit("沒有符合的範例。")
-    version = call(["leec", "version"], env, 60)[1].strip()
+    version = call(["lee", "version"], env, 60)[1].strip()
     print(version)
     if VERSION not in version.split():
-        print(f"注意：本書使用 lee {VERSION}（git checkout {COMMIT}），其他版本的結果可能不同。")
+        print(f"注意：本書使用 lee {VERSION}，其他版本的結果可能不同。")
+    for name, commit in {"lee": "2e7b0d0", **PROJECTS}.items():
+        d = Path(env["LEE_PROJECTS"]) / name
+        if (d / ".git").exists():
+            now = call(["git", "-C", d, "rev-parse", "--short=7", "HEAD"], env, 60)[1].strip()
+            print(f"{name} {now}" + ("" if now == commit else f"（注意：本書使用 {commit}）"))
     if not native:
         print("不測試執行檔（沒有 C 編譯器，或指定了 --no-native）")
 

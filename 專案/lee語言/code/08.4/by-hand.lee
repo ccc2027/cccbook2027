@@ -1,0 +1,18 @@
+-- 8.4 1827年傅立葉消去法到linarith與grind
+-- 同樣的推理，自己把不等式加起來
+-- 檢查：lee check 08.4/by-hand.lee（通過時只印出 ok，表示證明成立）
+
+import Std.Rat
+
+theorem by_hand (rent food save : Rat)
+    (h1 : rent + food + save ≤ 30) (h2 : 12 ≤ rent) (h3 : 2 * save = food) :
+    3 * save ≤ 18 := by
+  -- 兩條不等式都寫成「0 ≤ 右邊 - 左邊」，再相加
+  have h4 : 0 ≤ (30 - (rent + food + save)) + (rent - 12) :=
+    Rat.lin_add_le_le (Rat.lin_le _ _ h1) (Rat.lin_le _ _ h2)
+  -- 化簡總和
+  have h5 : (30 - (rent + food + save)) + (rent - 12) = 18 - 3 * save := by
+    rw [← h3]
+    ring
+  rw [h5] at h4
+  exact (Rat.le_iff_sub_nonneg _ _).mpr h4

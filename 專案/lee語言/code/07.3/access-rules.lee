@@ -1,0 +1,46 @@
+-- 7.3 巨集與用Lee寫的tactic
+-- 嵌入一個小語言，並且證明用它寫的規則
+-- 執行：lee run 07.3/access-rules.lee
+
+-- 小語言的語意：一條規則是一棵樹
+inductive Rule where
+  | fact (name : String)
+  | not (r : Rule)
+  | and (r s : Rule)
+  | or (r s : Rule)
+
+def Rule.eval (env : String → Bool) : Rule → Bool
+  | .fact n => env n
+  | .not r => !(r.eval env)
+  | .and r s => r.eval env && s.eval env
+  | .or r s => r.eval env || s.eval env
+
+-- 小語言的語法：「非」最緊，「且」其次，「或」最鬆
+declare_syntax_cat rule
+syntax str : rule
+syntax "(" rule ")" : rule
+syntax:80 "非" rule:80 : rule
+syntax:70 rule:70 " 且 " rule:71 : rule
+syntax:60 rule:60 " 或 " rule:61 : rule
+syntax "[規則| " rule "]" : term
+
+macro_rules
+  | `([規則| $s:str]) => `(Rule.fact $s)
+  | `([規則| ($r)]) => `([規則| $r])
+  | `([規則| 非 $r]) => `(Rule.not [規則| $r])
+  | `([規則| $r 且 $s]) => `(Rule.and [規則| $r] [規則| $s])
+  | `([規則| $r 或 $s]) => `(Rule.or [規則| $r] [規則| $s])
+
+def canEnter : Rule := [規則| "員工" 且 非 "停權" 或 "訪客" 且 "有人陪同"]
+
+#eval canEnter.eval (fun n => n == "員工")
+#eval canEnter.eval (fun n => n == "訪客")
+-- expect: true
+-- expect: false
+
+-- 它是一般的資料，所以可以證明：停權的員工，沒有人陪同就進不來
+theorem suspended (env : String → Bool)
+    (h1 : env "停權" = true) (h2 : env "有人陪同" = false) :
+    canEnter.eval env = false := by
+  simp [canEnter, Rule.eval, h1, h2]
+  cases env "員工" <;> cases env "訪客" <;> rfl

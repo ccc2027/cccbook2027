@@ -1,6 +1,6 @@
 -- 9.1 2018年量化型別論與抹除
 -- 次數 0 的索引在執行時被用到
--- 應該被拒絕：leec check 09.1/reject-zero-index.lee
+-- 應該被拒絕：lee check 09.1/reject-zero-index.lee
 
 inductive Vec (α : Type) : Nat → Type where
   | nil  : Vec α 0

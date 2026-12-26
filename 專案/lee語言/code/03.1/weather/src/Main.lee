@@ -1,0 +1,5 @@
+import Util.Temp
+
+def main : IO Unit := do
+  for c in [0, 25, 100] do
+    IO.println s!"{c}°C = {toF c}°F"

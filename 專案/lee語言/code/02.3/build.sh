@@ -8,9 +8,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 
-leec check hello.lee                    # 只檢查
-leec run hello.lee                      # 在虛擬機上執行
-leec build -o "$tmp/hello" hello.lee    # 編譯成執行檔
+lee check hello.lee                    # 只檢查
+lee run hello.lee                      # 在虛擬機上執行
+lee build -o "$tmp/hello" hello.lee    # 編譯成執行檔
 "$tmp/hello"
 
 # expect: ok: 1 declarations

@@ -1,5 +1,5 @@
 -- 7.1 雙向型別檢查與合一
 -- 寫出答案就通過
--- 檢查：leec check 07.1/explicit-witness.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 07.1/explicit-witness.lee（通過時只印出 ok，表示證明成立）
 
 theorem amb : ∃ f : Nat → Nat, f 3 = 3 := ⟨fun x => x, rfl⟩

@@ -1,0 +1,15 @@
+-- 8.4 1827年傅立葉消去法到linarith與grind
+-- 有理數的線性推理
+-- 檢查：lee check 08.4/linarith.lee（通過時只印出 ok，表示證明成立）
+
+import Std.Rat
+
+-- 房租至少 12，伙食是儲蓄的兩倍，總共不超過 30
+theorem budget (rent food save : Rat)
+    (h1 : rent + food + save ≤ 30) (h2 : 12 ≤ rent) (h3 : 2 * save = food) :
+    save ≤ 6 := by
+  linarith
+
+-- 極限證明的日常：兩段都小於一半，加起來就小於 ε
+theorem half_half (a b e : Rat) (h1 : a < e / 2) (h2 : b < e / 2) : a + b < e := by
+  linarith

@@ -1,6 +1,6 @@
 -- 5.3 定義相等的判定
 -- 型別裡的 2 + 2 就是 4
--- 執行：leec run 05.3/computed-length.lee
+-- 執行：lee run 05.3/computed-length.lee
 
 inductive Vec (α : Type) : Nat → Type where
   | nil  : Vec α 0

@@ -1,0 +1,22 @@
+-- 3.4 類別與do記法
+-- 雜湊表計數
+-- 執行：lee run 03.4/word-count.lee
+
+import Std.HashMap
+
+def count (ws : List String) : HashMap String Nat := Id.run do
+  let mut m := HashMap.empty
+  for w in ws do
+    m := m.insert w (m.getD w 0 + 1)
+  return m
+
+def main : IO Unit := do
+  let m := count "to be or not to be".words
+  -- 雜湊表沒有固定順序，所以先排序再印
+  for (w, n) in m.toList.mergeSort (fun a b => a.1 < b.1) do
+    IO.println s!"{w} {n}"
+
+-- expect: be 2
+-- expect: not 1
+-- expect: or 1
+-- expect: to 2

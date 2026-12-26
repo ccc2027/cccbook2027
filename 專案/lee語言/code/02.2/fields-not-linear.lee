@@ -1,0 +1,10 @@
+-- 2.2 1987年線性邏輯到2015年Rust的所有權
+-- 限制：線性的值拆開之後，欄位可以重複使用
+-- 執行：lee run 02.2/fields-not-linear.lee
+
+def dupField (1 p : Nat × Nat) : Nat :=
+  match p with
+  | (a, _) => a + a
+
+#eval dupField (21, 0)
+-- expect: 42

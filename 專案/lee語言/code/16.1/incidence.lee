@@ -1,0 +1,20 @@
+-- 16.1 1899年希爾伯特的幾何學基礎
+-- 公理是一個結構，定理對所有滿足它的東西成立
+-- 檢查：lee check 16.1/incidence.lee（通過時只印出 ok，表示證明成立）
+
+/-- 關聯幾何：只談「點在線上」 -/
+structure Incidence where
+  Point : Type
+  Line : Type
+  On : Point → Line → Prop
+  /-- 公理一：兩個不同的點，有一條線通過 -/
+  join : ∀ p q, p ≠ q → ∃ l, On p l ∧ On q l
+  /-- 公理二：而且只有一條 -/
+  unique : ∀ p q l m, p ≠ q → On p l → On q l → On p m → On q m → l = m
+  /-- 公理三：每條線上至少有兩個點 -/
+  two : ∀ l, ∃ p q, p ≠ q ∧ On p l ∧ On q l
+
+/-- 定理：兩條不同的線，最多交於一點 -/
+theorem Incidence.meet (G : Incidence) (l m : G.Line) (p q : G.Point) (h : l ≠ m)
+    (hp : G.On p l ∧ G.On p m) (hq : G.On q l ∧ G.On q m) : ¬ (p ≠ q) :=
+  fun ne => h (G.unique p q l m ne hp.1 hq.1 hp.2 hq.2)

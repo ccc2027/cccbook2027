@@ -1,6 +1,6 @@
 -- 4.3 定義預設不展開
 -- `def`、`abbrev` 與 `unfold` 的差別
--- 檢查：leec check 04.3/def-abbrev.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 04.3/def-abbrev.lee（通過時只印出 ok，表示證明成立）
 
 -- def：要寫 unfolding 才展開
 def f (n : Nat) : Nat := n + 1

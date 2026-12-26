@@ -1,0 +1,20 @@
+-- 10.1 1953年雜湊表到1962年AVL樹的集合型別
+-- 有順序的表；依序加入一千筆，高度只有 10
+-- 執行：lee run 10.1/tree-map.lee
+
+import Std.TreeMap
+
+def grades : TreeMap Nat String :=
+  TreeMap.ofList [(90, "優"), (80, "甲"), (70, "乙"), (0, "丙")]
+
+-- 不超過 85 的最大鍵值
+#eval grades.lowerBound? 85
+#eval grades.keys
+-- expect: some (80, "甲")
+-- expect: [0, 70, 80, 90]
+
+def oneToThousand : TreeMap Nat Nat :=
+  (List.range 1000).foldl (fun t k => t.insert k k) TreeMap.empty
+
+#eval oneToThousand.height
+-- expect: 10

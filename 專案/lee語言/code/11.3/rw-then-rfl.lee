@@ -1,0 +1,9 @@
+-- 11.3 2026年從1.0的凍結到2.0的破壞
+-- 把「剩下的用算的」寫出來
+-- 檢查：lee check 11.3/rw-then-rfl.lee（通過時只印出 ok，表示證明成立）
+
+theorem t (n : Nat) (h : n = 3) : n + 1 - 1 = 3 := by
+  rw [h]
+  rfl
+
+theorem t' (n : Nat) (h : n = 3) : n + 1 - 1 = 3 := by simp [h]

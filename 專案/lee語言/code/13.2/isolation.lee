@@ -1,0 +1,22 @@
+-- 13.2 2009年seL4與精化
+-- 行程的完整性與機密性
+-- 檢查：lee check 13.2/isolation.lee（通過時只印出 ok，表示證明成立）
+
+import Os.Spec
+
+open Os
+
+/-- 行程 1 把 7 寫到自己的位址 3，再產生子行程，然後結束 -/
+def slice : List Op := [.li 1 3, .li 2 7, .store 1 2, .spawn 5, .exit]
+
+theorem slice_noSwitch : noSwitch slice = true unfolding slice noSwitch := rfl
+
+/-- 完整性：行程 0 完全沒被碰到 -/
+example (s : Sys) (h : s.cur = 1) (hn : 2 ≤ s.next) : (run s slice).procs 0 = s.procs 0 :=
+  run_other slice s slice_noSwitch 0 (by rw [h]; omega) (by omega)
+
+/-- 機密性：別的行程不管是什麼樣子，行程 1 的結果都一樣 -/
+example (s t : Sys) (hs : s.cur = 1) (ht : t.cur = 1) (hn : s.next = t.next) (hp : 1 < s.next)
+    (h : s.procs 1 = t.procs 1) :
+    (run s slice).procs 1 = (run t slice).procs 1 :=
+  run_agree slice s t slice_noSwitch 1 hs ht hn hp h

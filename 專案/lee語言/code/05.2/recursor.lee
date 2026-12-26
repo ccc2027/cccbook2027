@@ -1,6 +1,6 @@
 -- 5.2 歸納型別與遞迴子
 -- 不用遞迴，直接呼叫機器產生的遞迴子
--- 執行：leec run 05.2/recursor.lee
+-- 執行：lee run 05.2/recursor.lee
 
 inductive Tree where
   | leaf

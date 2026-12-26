@@ -1,0 +1,7 @@
+-- 3.2 函數歸納型別與模式比對
+-- 名字打錯，錯誤訊息會提出建議
+-- 應該被拒絕：lee check 03.2/reject-typo.lee
+
+def x := lenght [1, 2]
+-- error: unknown identifier `lenght`
+-- error: help: did you mean one of `List.length`, `String.length`?

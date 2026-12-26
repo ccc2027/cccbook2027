@@ -1,6 +1,6 @@
 -- 7.2 不猜測的前端與AI作者
 -- `_` 填不出來時，印出缺少的證明
--- 應該被拒絕：leec check 07.2/reject-hole.lee
+-- 應該被拒絕：lee check 07.2/reject-hole.lee
 
 def f (n : Nat) (h : n < 10) : Nat := n
 

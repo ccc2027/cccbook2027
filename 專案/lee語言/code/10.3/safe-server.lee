@@ -1,0 +1,62 @@
+-- 10.3 1973年Unix管線到網路服務
+-- 證明網址路徑不會跑到資料夾外面
+-- 執行：lee run 10.3/safe-server.lee
+
+import Std.Http
+
+/-- 沒有任何一段是「..」（往上一層） -/
+def noUp : List String → Bool
+  | [] => true
+  | s :: rest => !(s == "..") && noUp rest
+
+/-- 把網址路徑拆成一段一段；有「..」就拒絕 -/
+def split (path : String) : List String :=
+  (path.splitOn "/").filter (fun s => !(s == ""))
+
+def safeParts (path : String) : Option (List String) :=
+  if noUp (split path) = true then some (split path) else none
+
+theorem noUp_spec : (xs : List String) → noUp xs = true → ∀ s, s ∈ xs → s ≠ ".."
+    unfolding noUp
+  | [], _ => by intro s hs; cases hs
+  | x :: rest, h => by
+    have h' : (!(x == "..") && noUp rest) = true := h
+    intro s hs e
+    cases hx : (x == "..") with
+    | true => rw [hx] at h'; exact absurd h' Bool.false_ne_true
+    | false =>
+      rw [hx] at h'
+      cases hs with
+      | head => rw [e] at hx; exact absurd hx (by decide)
+      | tail _ hs' => exact noUp_spec rest h' s hs' e
+
+/-- 不管請求寫什麼，通過檢查的路徑都不會跑到資料夾外面 -/
+theorem safeParts_spec (path : String) (parts : List String)
+    (h : safeParts path = some parts) : ∀ s, s ∈ parts → s ≠ ".." := by
+  unfold safeParts at h
+  by_cases e : noUp (split path) = true
+  · rw [if_pos e] at h
+    cases h
+    exact noUp_spec _ e
+  · rw [if_neg e] at h
+    cases h
+
+-- 純函數：收到請求，決定怎麼回答。檔案內容由外面給
+def answer (files : List String → Option String) (r : Http.Request) : Http.Response :=
+  match safeParts r.path with
+  | none => Http.Response.text 403 "不可以"
+  | some parts =>
+    match files parts with
+    | some body => Http.Response.text 200 body
+    | none => Http.Response.text 404 "找不到"
+
+def files : List String → Option String
+  | ["hello.txt"] => some "你好"
+  | _ => none
+
+#eval (answer files ⟨"GET", "/hello.txt", none, [], Array.empty⟩).status
+#eval (answer files ⟨"GET", "/../etc/passwd", none, [], Array.empty⟩).status
+#eval (answer files ⟨"GET", "/nope", none, [], Array.empty⟩).status
+-- expect: 200
+-- expect: 403
+-- expect: 404

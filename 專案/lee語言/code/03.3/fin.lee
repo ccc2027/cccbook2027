@@ -1,0 +1,12 @@
+-- 3.3 依賴型別把長度寫進型別
+-- 折衷：把值和證明包在一起
+-- 執行：lee run 03.3/fin.lee
+
+import Std.Fin
+
+-- 用 Fin n 當索引，就不會越界
+def daysIn (m : Fin 12) : Nat :=
+  [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].getD m.val 0
+
+#eval daysIn ⟨1, by decide⟩
+-- expect: 28

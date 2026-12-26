@@ -6,6 +6,6 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-leec dump --ir vec-sum.lee | grep -F '(def "Vec.sum"' | sed -E 's/x[0-9]+/x/g'
+lee dump --ir vec-sum.lee | grep -F '(def "Vec.sum"' | sed -E 's/x[0-9]+/x/g'
 
 # expect: (def "Vec.sum" (fun (x x) (case x (() (nat 0)) ((x x x) (app (global "Nat.add") x (app (global "Vec.sum") x x))))))

@@ -1,0 +1,17 @@
+-- 15.1 形狀寫在型別裡的張量
+-- 浮點張量：形狀一樣在型別裡
+-- 執行：LEE_PATH=~/lee-projects/leeai/src lee run 15.1/float-tensor.lee
+-- needs: leeai
+
+import Leeai
+
+open Leeai
+
+def a : Tensor [2, 3] := Tensor.ofList [2, 3] [1, 2, 3, 4, 5, 6]
+
+#eval IO.println ((a.matmul a.transpose).pretty 1)
+
+-- 改變形狀，要附上「元素個數沒變」的證明
+#eval IO.println ((a.reshape [3, 2] (by decide)).pretty 0)
+-- expect: [[14.0, 32.0], [32.0, 77.0]]
+-- expect: [[1, 2], [3, 4], [5, 6]]

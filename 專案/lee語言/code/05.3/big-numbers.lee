@@ -1,6 +1,6 @@
 -- 5.3 定義相等的判定
 -- 大數由核心直接計算
--- 檢查：leec check 05.3/big-numbers.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 05.3/big-numbers.lee（通過時只印出 ok，表示證明成立）
 
 theorem big : 2 ^ 64 * 2 ^ 64 = 2 ^ 128 := rfl
 theorem div : 1000000007 / 97 = 10309278 := rfl

@@ -1,6 +1,6 @@
 -- 9.2 用Lee寫的後端
 -- 用來觀察後端每一步輸出的程式
--- 執行：leec run 09.2/twice.lee
+-- 執行：lee run 09.2/twice.lee
 
 def len : List Nat → Nat
   | [] => 0

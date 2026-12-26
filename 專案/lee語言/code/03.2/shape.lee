@@ -1,0 +1,21 @@
+-- 3.2 函數歸納型別與模式比對
+-- 歸納型別與模式比對
+-- 執行：lee run 03.2/shape.lee
+
+inductive Shape where
+  | circle (r : Nat)
+  | rect (w h : Nat)
+  deriving Repr, BEq
+
+def Shape.area : Shape → Nat
+  | .circle r => 3 * r * r
+  | .rect w h => w * h
+
+#eval Shape.rect 3 4
+#eval (Shape.rect 3 4).area
+#eval [Shape.circle 1, .rect 2 5].map Shape.area
+#eval Shape.rect 3 4 == .rect 3 4
+-- expect: Shape.rect 3 4
+-- expect: 12
+-- expect: [3, 10]
+-- expect: true

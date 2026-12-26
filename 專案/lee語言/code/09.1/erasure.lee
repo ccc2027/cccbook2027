@@ -1,6 +1,6 @@
 -- 9.1 2018年量化型別論與抹除
 -- 證明參數在執行時消失
--- 執行：leec run 09.1/erasure.lee
+-- 執行：lee run 09.1/erasure.lee
 
 def safeDiv (a b : Nat) (h : b ≠ 0) : Nat := a / b
 

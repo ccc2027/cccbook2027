@@ -1,6 +1,6 @@
 -- 2.2 1987年線性邏輯到2015年Rust的所有權
 -- 次數 0、1 與不限次數
--- 執行：leec run 02.2/multiplicity.lee
+-- 執行：lee run 02.2/multiplicity.lee
 
 -- 0：只在型別與證明裡出現，執行時刪除
 def len (0 n : Nat) (xs : List Nat) (_ : xs.length = n) : Nat := xs.length

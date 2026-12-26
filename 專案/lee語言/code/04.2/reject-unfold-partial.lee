@@ -1,0 +1,13 @@
+-- 4.2 歸納法就是遞迴
+-- 封住的定義不能展開
+-- 應該被拒絕：lee check 04.2/reject-unfold-partial.lee
+
+partial def collatz (n steps : Nat) : Nat :=
+  if n ≤ 1 then steps
+  else if n % 2 == 0 then collatz (n / 2) (steps + 1)
+  else collatz (3 * n + 1) (steps + 1)
+
+#eval collatz 27 0
+
+theorem collatz_zero : collatz 27 0 = 0 unfolding collatz := rfl
+-- error: it never unfolds (its value in proofs is not what runs)

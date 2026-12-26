@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 
-leec dump --core --all double.lee > "$tmp/double.core"
+lee dump --core --all double.lee > "$tmp/double.core"
 lee-check --show double_two "$tmp/double.core" | grep -A 3 '^def double '
 
 # expect: def double : Nat → Nat :=

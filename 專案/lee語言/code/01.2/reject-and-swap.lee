@@ -1,6 +1,6 @@
 -- 1.2 1934年到1984年命題即型別的發現
 -- 證明寫錯了，就是型別錯誤
--- 應該被拒絕：leec check 01.2/reject-and-swap.lee
+-- 應該被拒絕：lee check 01.2/reject-and-swap.lee
 
 theorem and_swap_wrong (p q : Prop) (h : p ∧ q) : q ∧ p :=
   ⟨h.1, h.2⟩

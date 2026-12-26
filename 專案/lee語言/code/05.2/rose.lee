@@ -1,6 +1,6 @@
 -- 5.2 歸納型別與遞迴子
 -- 巢狀歸納型別
--- 執行：leec run 05.2/rose.lee
+-- 執行：lee run 05.2/rose.lee
 
 inductive Rose where
   | node (label : Nat) (children : List Rose)

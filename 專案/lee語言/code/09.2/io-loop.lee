@@ -1,0 +1,19 @@
+-- 9.2 用Lee寫的後端
+-- 一百萬輪的 IO 迴圈，堆疊不會長大
+-- 執行：lee run 09.2/io-loop.lee
+
+def loop : Nat → Nat → IO Nat
+  | 0, acc => pure acc
+  | n + 1, acc => do
+    if n % 250000 == 0 then IO.println s!"剩 {n}"
+    loop n (acc + n % 7)
+
+def main : IO Unit := do
+  let r ← loop 1000000 0
+  IO.println (toString r)
+
+-- expect: 剩 750000
+-- expect: 剩 500000
+-- expect: 剩 250000
+-- expect: 剩 0
+-- expect: 2999997

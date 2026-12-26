@@ -1,0 +1,14 @@
+-- 18.1 安裝與指令速查
+-- 附錄的第一個程式
+-- 執行：lee run 18.1/hello.lee
+
+def double (n : Nat) : Nat := n + n
+
+theorem double_two : double 2 = 4 unfolding double := rfl
+
+#eval double 21
+
+def main : IO Unit := do
+  IO.println "hello, lee"
+-- expect: 42
+-- expect: hello, lee

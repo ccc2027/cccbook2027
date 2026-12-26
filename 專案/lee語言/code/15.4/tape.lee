@@ -1,0 +1,47 @@
+-- 15.4 2012年AlexNet到張量編譯器
+-- 計算先變成一張清單，梯度也是清單的一部分
+-- 執行：LEE_PATH=~/lee-projects/leeai/src lee run 15.4/tape.lee
+-- needs: leeai
+
+import Leeai
+
+open Leeai
+
+def step : G (List Nat) := do
+  let x ← V.const (Tensor.ofList [4, 1] [0, 1, 2, 3])
+  let y ← V.const (Tensor.ofList [4, 1] [2, 5, 8, 11])
+  let w ← V.leaf (Tensor.ofList [1, 1] [0])
+  let b ← V.leaf (Tensor.ofList [1] [0])
+  let e ← V.sub (← V.addRow (← V.matmul x w) b) y
+  let loss ← V.sum (← V.square e)
+  let gs ← gradNodes loss [w.id, b.id]      -- 反向傳播：也只是加節點
+  return loss.id :: gs
+
+def main : IO Unit := do
+  let (outs, tape) := step.run
+  for (n, i) in tape.nodes.toList.zip (List.range tape.nodes.size) do
+    IO.println s!"%{i} = {n.op.name} {n.args} : {n.shape}"
+  for o in outs do
+    IO.println s!"%{o} 的值：{(tape.vals.getD o Array.empty).toList}"
+-- expect: %0 = const [] : [4, 1]
+-- expect: %1 = const [] : [4, 1]
+-- expect: %2 = leaf [] : [1, 1]
+-- expect: %3 = leaf [] : [1]
+-- expect: %4 = matmul [0, 2] : [4, 1]
+-- expect: %5 = broadcast [3] : [4, 1]
+-- expect: %6 = add [4, 5] : [4, 1]
+-- expect: %7 = sub [6, 1] : [4, 1]
+-- expect: %8 = square [7] : [4, 1]
+-- expect: %9 = sumTo [8] : []
+-- expect: %10 = const [] : []
+-- expect: %11 = broadcast [10] : [4, 1]
+-- expect: %12 = squareBack [7, 8, 11] : [4, 1]
+-- expect: %13 = neg [12] : [4, 1]
+-- expect: %14 = sumTo [12] : [1]
+-- expect: %15 = transpose [2] : [1, 1]
+-- expect: %16 = transpose [0] : [1, 4]
+-- expect: %17 = matmul [12, 15] : [4, 1]
+-- expect: %18 = matmul [16, 12] : [1, 1]
+-- expect: %9 的值：[214.0]
+-- expect: %18 的值：[-108.0]
+-- expect: %14 的值：[-52.0]

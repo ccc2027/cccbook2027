@@ -1,0 +1,58 @@
+-- 12.4 1973年Alto到Tauri的視窗程式
+-- 有復原功能的狀態機，與「復原真的會復原」的證明
+-- 執行：lee run 12.4/undo.lee
+
+structure Model where
+  now : Nat
+  past : List Nat
+
+inductive Msg where
+  | inc | dec | reset | undo
+
+def set (m : Model) (n : Nat) : Model := { now := n, past := m.now :: m.past }
+
+def update (m : Model) : Msg → Model
+  | .inc => set m (m.now + 1)
+  | .dec => set m (m.now - 1)
+  | .reset => set m 0
+  | .undo => match m.past with
+    | [] => m
+    | p :: ps => { now := p, past := ps }
+
+def view (m : Model) : String := s!"{m.now}（可復原 {m.past.length} 步）"
+
+def isUndo : Msg → Bool
+  | .undo => true
+  | _ => false
+
+theorem undo_restores (m : Model) (a : Msg) (h : isUndo a = false) :
+    update (update m a) .undo = m := by
+  cases m with
+  | mk n past =>
+    cases a with
+    | inc => simp [update, set]
+    | dec => simp [update, set]
+    | reset => simp [update, set]
+    | undo => simp [isUndo] at h
+
+def parse : String → Option Msg
+  | "inc" => some .inc
+  | "dec" => some .dec
+  | "reset" => some .reset
+  | "undo" => some .undo
+  | _ => none
+
+def main : IO Unit := do
+  let mut m : Model := { now := 0, past := [] }
+  for cmd in ["inc", "inc", "reset", "undo", "format-disk"] do
+    match parse cmd with
+    | some a =>
+      m := update m a
+      IO.println s!"{cmd} → {view m}"
+    | none => IO.println s!"{cmd}：不認得，略過"
+
+-- expect: inc → 1（可復原 1 步）
+-- expect: inc → 2（可復原 2 步）
+-- expect: reset → 0（可復原 3 步）
+-- expect: undo → 2（可復原 2 步）
+-- expect: format-disk：不認得，略過

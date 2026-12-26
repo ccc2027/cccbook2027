@@ -1,0 +1,14 @@
+-- 15.3 1969年XOR問題與定點神經網路
+-- 沒有一條直線能分開 XOR
+-- 檢查：lee check 15.3/no-line.lee（通過時只印出 ok，表示證明成立）
+
+import Std.Rat
+
+/-- 權重 w₁、w₂ 與偏移 b 是任意有理數 -/
+theorem no_line (w₁ w₂ b : Rat)
+    (h00 : b ≤ 0)                  -- (0,0) → 0
+    (h01 : 0 < w₂ + b)             -- (0,1) → 1
+    (h10 : 0 < w₁ + b)             -- (1,0) → 1
+    (h11 : w₁ + w₂ + b ≤ 0) :      -- (1,1) → 0
+    False := by
+  linarith

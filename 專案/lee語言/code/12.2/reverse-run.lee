@@ -1,0 +1,38 @@
+-- 12.2 2002年分離邏輯與原地串列反轉
+-- 在真正的記憶體上執行同一個反轉程式
+-- 執行：lee run 12.2/reverse-run.lee
+
+import Std.SepRun
+open Sep
+
+@[unsafe]
+def build : List Nat → IO Nat
+  | [] => pure 0
+  | v :: vs => do
+    let next ← build vs
+    let p ← Raw.alloc 16
+    let p := p / 8
+    rawStore p v
+    rawStore (p + 1) next
+    pure p
+
+@[unsafe]
+def walk : Nat → Nat → IO (List Nat)
+  | 0, _ => pure []
+  | _ + 1, 0 => pure []
+  | f + 1, p => do
+    let v ← rawLoad p
+    let q ← rawLoad (p + 1)
+    let vs ← walk f q
+    pure (v :: vs)
+
+@[unsafe]
+def main : IO Unit := do
+  let p ← build [10, 20, 30, 40]
+  IO.println (toString (← walk 100 p))
+  match (← run rawMem 1000 rev (fun x => if x == 0 then p else 0)) with
+  | none => IO.println "燃料用完"
+  | some s => IO.println (toString (← walk 100 (s 1)))
+
+-- expect: [10, 20, 30, 40]
+-- expect: [40, 30, 20, 10]

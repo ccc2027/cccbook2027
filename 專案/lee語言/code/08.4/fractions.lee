@@ -1,0 +1,13 @@
+-- 8.4 1827年傅立葉消去法到linarith與grind
+-- 通分與正負號
+-- 檢查：lee check 08.4/fractions.lee（通過時只印出 ok，表示證明成立）
+
+import Std.Rat
+
+theorem add_inverse (x y : Rat) (hx : x ≠ 0) (hy : y ≠ 0) :
+    1 / x + 1 / y = (x + y) / (x * y) := by
+  field_simp
+  ring
+
+theorem denom_pos (x y : Rat) (hx : 0 < x) (hy : 0 < y) : 0 < x * y + x / y := by
+  positivity

@@ -1,6 +1,6 @@
 -- 7.3 巨集與用Lee寫的tactic
 -- 自訂運算子與記法
--- 執行：leec run 07.3/notation.lee
+-- 執行：lee run 07.3/notation.lee
 
 def dist (a b : Nat) : Nat := (a - b) + (b - a)
 

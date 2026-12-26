@@ -1,0 +1,18 @@
+-- 10.2 1968年正規表示式到可以證明的編碼往返
+-- 線性時間的正規表示式
+-- 執行：lee run 10.2/regex.lee
+
+import Std.Regex
+
+def mail : Regex := (Regex.compile "(\\w+)@(\\w+)\\.com").get!
+
+#eval mail.replaceAll "寫信給 bob@example.com 或 amy@test.com" "$1（在 $2）"
+#eval (mail.find? "bob@example.com").map (fun m => m.groups)
+-- expect: "寫信給 bob（在 example） 或 amy（在 test）"
+-- expect: some [some "bob", some "example"]
+
+-- 這個樣式會讓使用回溯法的程式當掉
+def nasty : Regex := (Regex.compile "(a*)*b").get!
+
+#eval nasty.isMatch (String.replicate 3000 'a')
+-- expect: false

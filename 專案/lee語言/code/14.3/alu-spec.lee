@@ -1,0 +1,22 @@
+-- 14.3 時間歸納與FIFO-UART-CPU
+-- 處理器的加、減、比較電路符合指令集規格
+-- 檢查：lee check 14.3/alu-spec.lee（通過時只印出 ok，表示證明成立）
+
+import Std.CpuSpec
+
+open Hdl
+
+/-- 加法器的電路，對任意兩個 32 位元的數，都和指令集規格相同 -/
+example (a b : List Bool) (ha : a.length = 32) (hb : b.length = 32) :
+    val (addc a b false).1 = RiscV.add (val a) (val b) :=
+  CpuSpec.add_spec32 a b ha hb
+
+/-- 減法用同一個加法器：b 的每個位元反相，進位設為 1 -/
+example (a b : List Bool) (ha : a.length = 32) (hb : b.length = 32) :
+    val (addc a (Cpu.notN b) true).1 = RiscV.sub (val a) (val b) :=
+  CpuSpec.sub_spec a b ha hb
+
+/-- 減法的進位反相，就是無號的「小於」 -/
+example (a b : List Bool) (ha : a.length = 32) (hb : b.length = 32) :
+    Bits.bit (Bit.bnot (addc a (Cpu.notN b) true).2) = if val a < val b then 1 else 0 :=
+  CpuSpec.ltu_spec a b (by rw [ha, hb])

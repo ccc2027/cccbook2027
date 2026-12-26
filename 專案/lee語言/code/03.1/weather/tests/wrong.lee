@@ -1,0 +1,4 @@
+-- error: type mismatch
+import Util.Temp
+
+theorem wrong : toF 100 = 100 unfolding toF := rfl

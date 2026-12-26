@@ -1,6 +1,6 @@
 -- 1.2 1934年到1984年命題即型別的發現
 -- 命題即型別：且、或、若則、否定
--- 檢查：leec check 01.2/propositions.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 01.2/propositions.lee（通過時只印出 ok，表示證明成立）
 
 -- 且：一對
 theorem and_swap (p q : Prop) (h : p ∧ q) : q ∧ p :=

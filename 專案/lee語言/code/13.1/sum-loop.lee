@@ -1,0 +1,28 @@
+-- 13.1 2010年RISC-V與可執行的指令集規格
+-- 組譯並執行一段 RISC-V 程式
+-- 執行：lee run 13.1/sum-loop.lee
+
+import Models.RiscV
+
+open RiscV
+
+/-- 1 + 2 + … + 10，結果放在 x2 -/
+def sumProg : List Instr := [
+  .opimm .add 1 0 10,          -- 0:  x1 := 10
+  .opimm .add 2 0 0,           -- 4:  x2 := 0
+  .op .add 2 2 1,              -- 8:  x2 := x2 + x1
+  .opimm .add 1 1 (minus 1),   -- 12: x1 := x1 - 1
+  .branch .bne 1 0 (minus 8),  -- 16: x1 ≠ 0 就跳回 8
+  .ecall]
+
+def main : IO Unit := do
+  -- 先組譯成真正的機器碼
+  IO.println (toString (sumProg.map encode))
+  let (s, halted) := run 100 (load sumProg)
+  IO.println s!"x2 = {s.reg 2}, 停止：{halted}"
+  -- 步數不夠，還在跑
+  let (s, halted) := run 5 (load sumProg)
+  IO.println s!"x2 = {s.reg 2}, 停止：{halted}"
+-- expect: [10485907, 275, 1114419, 4293951635, 4261453027, 115]
+-- expect: x2 = 55, 停止：true
+-- expect: x2 = 10, 停止：false

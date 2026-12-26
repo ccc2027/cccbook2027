@@ -1,6 +1,6 @@
 -- 7.1 雙向型別檢查與合一
 -- 編譯器補上省略的部分
--- 執行：leec run 07.1/total.lee
+-- 執行：lee run 07.1/total.lee
 
 def total (xs : List Nat) : Nat := xs.foldl (· + ·) 0
 

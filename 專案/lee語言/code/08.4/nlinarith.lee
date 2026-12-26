@@ -1,0 +1,14 @@
+-- 8.4 1827年傅立葉消去法到linarith與grind
+-- 給它對的平方，剩下的由它組合
+-- 檢查：lee check 08.4/nlinarith.lee（通過時只印出 ok，表示證明成立）
+
+import Std.Rat
+
+-- 算術平均不小於幾何平均，寫成沒有根號的樣子
+theorem am_gm (x y : Rat) : 4 * (x * y) ≤ (x + y) * (x + y) := by
+  nlinarith [Rat.mul_self_nonneg (x - y)]
+
+-- 三個變數，需要三個平方
+theorem three (x y z : Rat) : x * y + y * z + z * x ≤ x * x + y * y + z * z := by
+  nlinarith [Rat.mul_self_nonneg (x - y), Rat.mul_self_nonneg (y - z),
+    Rat.mul_self_nonneg (z - x)]

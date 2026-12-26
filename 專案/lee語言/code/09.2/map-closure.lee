@@ -1,6 +1,6 @@
 -- 9.2 用Lee寫的後端
 -- 把函數傳進 `map`
--- 執行：leec run 09.2/map-closure.lee
+-- 執行：lee run 09.2/map-closure.lee
 
 def mapN (f : Nat → Nat) : List Nat → List Nat
   | [] => []

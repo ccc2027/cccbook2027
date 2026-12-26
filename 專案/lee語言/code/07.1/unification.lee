@@ -1,6 +1,6 @@
 -- 7.1 雙向型別檢查與合一
 -- 合一找出型別參數
--- 執行：leec run 07.1/unification.lee
+-- 執行：lee run 07.1/unification.lee
 
 def app {α β : Type} (f : α → β) (x : α) : β := f x
 

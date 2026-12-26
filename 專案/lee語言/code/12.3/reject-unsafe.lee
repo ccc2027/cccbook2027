@@ -1,0 +1,8 @@
+-- 12.3 unsafe與C函數介面
+-- 不安全的操作必須標明
+-- 應該被拒絕：lee check 12.3/reject-unsafe.lee
+
+import Std.Raw
+
+def peek (a : Nat) : IO Nat := Raw.load64 a
+-- error: `peek` uses `Raw.load64`, which is unsafe

@@ -1,0 +1,15 @@
+-- 10.1 1953年雜湊表到1962年AVL樹的集合型別
+-- 雙端佇列，以及它代表的串列
+-- 執行：lee run 10.1/deque.lee
+
+import Std.Deque
+
+theorem push_spec (q : Deque Nat) (a : Nat) :
+    (q.pushBack a).toList = q.toList ++ [a] := Deque.toList_pushBack q a
+
+def q : Deque Nat := ((Deque.empty.pushBack 1).pushBack 2).pushFront 0
+
+#eval q.toList
+#eval q.popFront?.map (fun p => p.1)
+-- expect: [0, 1, 2]
+-- expect: some 0

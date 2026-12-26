@@ -1,6 +1,6 @@
 -- 4.1 從證明項到tactic
 -- 常用 tactic：拆解、改寫、`calc`、分情況
--- 檢查：leec check 04.1/tactics.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 04.1/tactics.lee（通過時只印出 ok，表示證明成立）
 
 import Std.Arith
 
@@ -11,6 +11,12 @@ theorem distrib (p q r : Prop) : p ∧ (q ∨ r) → (p ∧ q) ∨ (p ∧ r) := 
   · left; exact ⟨hp, hq⟩
   · right; exact ⟨hp, hr⟩
 
+-- 同一個證明，用 rintro 一次拆完
+theorem distrib' (p q r : Prop) : p ∧ (q ∨ r) → (p ∧ q) ∨ (p ∧ r) := by
+  rintro ⟨hp, hq | hr⟩
+  · exact .inl ⟨hp, hq⟩
+  · exact .inr ⟨hp, hr⟩
+
 -- 用假設改寫目標
 theorem chain (a b c : Nat) (h1 : a = b) (h2 : b = c) : a = c := by
   rw [h1, h2]
@@ -19,6 +25,9 @@ theorem chain (a b c : Nat) (h1 : a = b) (h2 : b = c) : a = c := by
 theorem chain' (a b c : Nat) (h1 : a = b) (h2 : b = c) : a = c := by
   calc a = b := h1
     _ = c := h2
+
+-- 等式都在假設裡，也可以交給 cc 去連
+theorem chain'' (a b c : Nat) (h1 : a = b) (h2 : b = c) : c = a := by cc
 
 -- 分情況：不知道條件成不成立，就兩種都證
 def maxN (a b : Nat) : Nat := if a ≤ b then b else a

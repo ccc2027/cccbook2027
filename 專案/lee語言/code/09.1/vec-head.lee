@@ -1,6 +1,6 @@
 -- 9.1 2018年量化型別論與抹除
 -- 不標次數就通過
--- 執行：leec run 09.1/vec-head.lee
+-- 執行：lee run 09.1/vec-head.lee
 
 inductive Vec (α : Type) : Nat → Type where
   | nil  : Vec α 0

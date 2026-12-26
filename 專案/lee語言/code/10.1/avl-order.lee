@@ -1,0 +1,66 @@
+-- 10.1 1953年雜湊表到1962年AVL樹的集合型別
+-- 證明 AVL 樹的旋轉與平衡不改變資料的順序
+-- 檢查：lee check 10.1/avl-order.lee（通過時只印出 ok，表示證明成立）
+
+import Std.TreeMap
+import Std.List
+open TreeNode
+
+/-- 由左到右走一遍，把每一對依序列出來 -/
+def inorder {κ ν : Type} : TreeNode κ ν → List (κ × ν)
+  | .leaf => []
+  | .node l k v r _ => inorder l ++ (k, v) :: inorder r
+
+-- 節點的順序就是「左、自己、右」；TreeNode.mk 只是多算了高度
+theorem inorder_node {κ ν : Type} (l : TreeNode κ ν) (k : κ) (v : ν) (r : TreeNode κ ν)
+    (h : Nat) : inorder (.node l k v r h) = inorder l ++ (k, v) :: inorder r
+    unfolding inorder := rfl
+
+theorem inorder_mk {κ ν : Type} (l : TreeNode κ ν) (k : κ) (v : ν) (r : TreeNode κ ν) :
+    inorder (TreeNode.mk l k v r) = inorder l ++ (k, v) :: inorder r
+    unfolding TreeNode.mk inorder := rfl
+
+-- 左邊太高時的旋轉，不改變順序
+theorem inorder_rotateRight {κ ν : Type} (l : TreeNode κ ν) (k : κ) (v : ν)
+    (r : TreeNode κ ν) :
+    inorder (rotateRight l k v r) = inorder l ++ (k, v) :: inorder r := by
+  cases l with
+  | leaf => unfold rotateRight; exact inorder_mk _ _ _ _
+  | node ll lk lv lr h =>
+    unfold rotateRight
+    show inorder (if ll.height ≥ lr.height then _ else _) = _
+    split
+    · -- 單旋轉
+      simp [inorder_mk, inorder_node, List.append_assoc]
+    · cases lr with
+      | leaf => exact inorder_mk _ _ _ _
+      | node a b c d e =>
+        -- 雙旋轉
+        show inorder (TreeNode.mk (TreeNode.mk ll lk lv a) b c (TreeNode.mk d k v r)) = _
+        simp [inorder_mk, inorder_node, List.append_assoc]
+
+theorem inorder_rotateLeft {κ ν : Type} (l : TreeNode κ ν) (k : κ) (v : ν)
+    (r : TreeNode κ ν) :
+    inorder (rotateLeft l k v r) = inorder l ++ (k, v) :: inorder r := by
+  cases r with
+  | leaf => unfold rotateLeft; exact inorder_mk _ _ _ _
+  | node rl rk rv rr h =>
+    unfold rotateLeft
+    show inorder (if rr.height ≥ rl.height then _ else _) = _
+    split
+    · simp [inorder_mk, inorder_node, List.append_assoc]
+    · cases rl with
+      | leaf => exact inorder_mk _ _ _ _
+      | node a b c d e =>
+        show inorder (TreeNode.mk (TreeNode.mk l k v a) b c (TreeNode.mk d rk rv rr)) = _
+        simp [inorder_mk, inorder_node, List.append_assoc]
+
+theorem inorder_balance {κ ν : Type} (l : TreeNode κ ν) (k : κ) (v : ν)
+    (r : TreeNode κ ν) :
+    inorder (balance l k v r) = inorder l ++ (k, v) :: inorder r := by
+  unfold balance
+  split
+  · exact inorder_rotateRight l k v r
+  · split
+    · exact inorder_rotateLeft l k v r
+    · exact inorder_mk l k v r

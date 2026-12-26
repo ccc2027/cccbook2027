@@ -1,0 +1,117 @@
+-- 16.1 1899年希爾伯特的幾何學基礎
+-- 兩個模型：一個沒有平行線，一個有
+-- 檢查：lee check 16.1/independence.lee（通過時只印出 ok，表示證明成立）
+
+import Std.Fin
+import Std.Arith
+
+/-- 關聯幾何：只談「點在線上」 -/
+structure Incidence where
+  Point : Type
+  Line : Type
+  On : Point → Line → Prop
+  /-- 公理一：兩個不同的點，有一條線通過 -/
+  join : ∀ p q, p ≠ q → ∃ l, On p l ∧ On q l
+  /-- 公理二：而且只有一條 -/
+  unique : ∀ p q l m, p ≠ q → On p l → On q l → On p m → On q m → l = m
+  /-- 公理三：每條線上至少有兩個點 -/
+  two : ∀ l, ∃ p q, p ≠ q ∧ On p l ∧ On q l
+
+/-- 模型一：三個點 0、1、2；線以「缺的那個點」命名 -/
+def triangle : Incidence where
+  Point := Fin 3
+  Line := Fin 3
+  On := fun p l => p.val ≠ l.val
+  join := fun p q h => by
+    have hp := p.isLt
+    have hq := q.isLt
+    have ne : p.val ≠ q.val := fun e => h (Fin.ext e)
+    exact ⟨⟨3 - p.val - q.val, by omega⟩, by show p.val ≠ 3 - p.val - q.val; omega,
+      by show q.val ≠ 3 - p.val - q.val; omega⟩
+  unique := fun p q l m h h1 h2 h3 h4 => by
+    have hp := p.isLt
+    have hq := q.isLt
+    have hl := l.isLt
+    have hm := m.isLt
+    have ne : p.val ≠ q.val := fun e => h (Fin.ext e)
+    exact Fin.ext (by omega)
+  two := fun l => by
+    have hl := l.isLt
+    refine ⟨⟨(l.val + 1) % 3, by omega⟩, ⟨(l.val + 2) % 3, by omega⟩, ?_, ?_, ?_⟩
+    · intro e
+      have : (l.val + 1) % 3 = (l.val + 2) % 3 := congrArg Fin.val e
+      omega
+    · show (l.val + 1) % 3 ≠ l.val
+      omega
+    · show (l.val + 2) % 3 ≠ l.val
+      omega
+
+/-- 在這個模型裡，任兩條線都相交：沒有平行線 -/
+theorem triangle_meets (l m : triangle.Line) : ∃ p, triangle.On p l ∧ triangle.On p m
+    unfolding triangle := by
+  have hl := Fin.isLt l
+  have hm := Fin.isLt m
+  by_cases e : l.val = m.val
+  · refine ⟨⟨(l.val + 1) % 3, by omega⟩, ?_, ?_⟩
+    · show (l.val + 1) % 3 ≠ l.val
+      omega
+    · show (l.val + 1) % 3 ≠ m.val
+      omega
+  · refine ⟨⟨3 - l.val - m.val, by omega⟩, ?_, ?_⟩
+    · show 3 - l.val - m.val ≠ l.val
+      omega
+    · show 3 - l.val - m.val ≠ m.val
+      omega
+
+/-- 四個點，任兩點一條線 -/
+structure Pair where
+  a : Nat
+  b : Nat
+  lt : a < b
+  hi : b < 4
+
+/-- 模型二 -/
+def square : Incidence where
+  Point := Fin 4
+  Line := Pair
+  On := fun p l => p.val = l.a ∨ p.val = l.b
+  join := fun p q h => by
+    have hp := p.isLt
+    have hq := q.isLt
+    have ne : p.val ≠ q.val := fun e => h (Fin.ext e)
+    by_cases c : p.val < q.val
+    · exact ⟨⟨p.val, q.val, c, hq⟩, Or.inl rfl, Or.inr rfl⟩
+    · exact ⟨⟨q.val, p.val, by omega, hp⟩, Or.inr rfl, Or.inl rfl⟩
+  unique := fun p q l m h h1 h2 h3 h4 => by
+    have ne : p.val ≠ q.val := fun e => h (Fin.ext e)
+    cases l with
+    | mk a b lt hi =>
+      cases m with
+      | mk a' b' lt' hi' =>
+        have h1 : p.val = a ∨ p.val = b := h1
+        have h2 : q.val = a ∨ q.val = b := h2
+        have h3 : p.val = a' ∨ p.val = b' := h3
+        have h4 : q.val = a' ∨ q.val = b' := h4
+        have ea : a = a' := by omega
+        have eb : b = b' := by omega
+        subst ea
+        subst eb
+        rfl
+  two := fun l => by
+    have h1 := l.lt
+    have h2 := l.hi
+    refine ⟨⟨l.a, by omega⟩, ⟨l.b, h2⟩, ?_, Or.inl rfl, Or.inr rfl⟩
+    intro e
+    have : l.a = l.b := congrArg Fin.val e
+    omega
+
+/-- 在這個模型裡，線 01 與線 23 平行 -/
+theorem square_parallel :
+    ∃ l m : square.Line, ¬∃ p, square.On p l ∧ square.On p m
+    unfolding square := by
+  refine ⟨⟨0, 1, by decide, by decide⟩, ⟨2, 3, by decide, by decide⟩, ?_⟩
+  intro h
+  obtain ⟨p, h1, h2⟩ := h
+  have h1 : p.val = 0 ∨ p.val = 1 := h1
+  have h2 : p.val = 2 ∨ p.val = 3 := h2
+  omega

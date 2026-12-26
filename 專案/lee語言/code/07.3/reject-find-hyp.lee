@@ -1,6 +1,6 @@
 -- 7.3 巨集與用Lee寫的tactic
 -- 自己寫的 tactic 找不到假設時的錯誤訊息
--- 應該被拒絕：leec check 07.3/reject-find-hyp.lee
+-- 應該被拒絕：lee check 07.3/reject-find-hyp.lee
 
 import Std.Meta
 

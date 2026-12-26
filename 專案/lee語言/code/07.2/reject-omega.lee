@@ -1,6 +1,6 @@
 -- 7.2 不猜測的前端與AI作者
 -- `omega` 失敗時列出它看到的假設
--- 應該被拒絕：leec check 07.2/reject-omega.lee
+-- 應該被拒絕：lee check 07.2/reject-omega.lee
 
 import Std.Arith
 

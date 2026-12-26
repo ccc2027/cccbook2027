@@ -1,0 +1,21 @@
+-- 14.3 時間歸納與FIFO-UART-CPU
+-- 傳送端接到接收端
+-- 執行：lee run 14.3/uart.lee
+
+import Std.Uart
+
+open Uart
+
+def main : IO Unit := do
+  -- 165 = 0xA5 的 10 個位元：起始、8 個資料位元、停止
+  IO.println (toString (frame 165))
+  -- 傳送端的線接到接收端，跑 39 個週期（每個位元佔 4 個週期）
+  let (tx, rx) := link 165 39 (txStep ⟨false, 0, 0, 0⟩ true 165, Rx.idle)
+  IO.println s!"收到 {rx.out}，valid = {rx.valid}，傳送端忙碌 = {tx.busy}"
+-- expect: [false, true, false, true, false, false, true, false, true, true]
+-- expect: 收到 [true, false, true, false, false, true, false, true]，valid = true，傳送端忙碌 = true
+
+/-- 對任意位元組都成立 -/
+example (d : Nat) :
+    (link d 39 (txStep ⟨false, 0, 0, 0⟩ true d, Rx.idle)).2 = ⟨false, 0, 0, [], dataBits d, true⟩ :=
+  loopback d

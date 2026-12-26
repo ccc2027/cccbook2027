@@ -1,0 +1,18 @@
+-- 14.2 一份設計兩種解讀
+-- 任意寬度的加法器
+-- 執行：lee run 14.2/adder.lee
+
+import Std.Rtl
+
+open Rtl
+
+-- 8 位元加法器：輸出是 9 條線（8 個和位元加進位）
+#eval ((adder 8).outs.length, (adder 8).nin)
+-- expect: (9, 16)
+
+-- 對任意寬度 n：網表算出的，就是 Bits 的加法與進位
+example (n : Nat) (i : Nat → Bool) (a b : Bits n)
+    (ha : (inps 0 n).map (Gate.eval i []) = a.toList)
+    (hb : (inps n n).map (Gate.eval i []) = b.toList) :
+    (adder n).outs.map (Gate.eval i []) = (Bits.add a b).toList ++ [Bits.adcCarry a b false] :=
+  adder_correct n i a b ha hb

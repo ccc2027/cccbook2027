@@ -1,0 +1,9 @@
+-- 1.2 1934年到1984年命題即型別的發現
+-- 化簡證明，就是執行程式
+-- 檢查：lee check 01.2/detour.lee（通過時只印出 ok，表示證明成立）
+
+theorem detour (p q : Prop) (hp : p) (hq : q) :
+    (And.intro hp hq).1 = hp := rfl
+
+-- 換成資料，同樣的化簡就是一般的計算
+theorem fst_pair (a b : Nat) : (a, b).1 = a := rfl

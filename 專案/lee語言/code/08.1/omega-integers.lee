@@ -1,6 +1,6 @@
 -- 8.1 1929年Presburger算術到omega
 -- 整數才有的矛盾
--- 檢查：leec check 08.1/omega-integers.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 08.1/omega-integers.lee（通過時只印出 ok，表示證明成立）
 
 import Std.Arith
 
@@ -9,3 +9,7 @@ theorem half (x : Nat) (h1 : 2 * x ≤ 1) (h2 : 1 ≤ 2 * x) : False := by omega
 theorem gcd3 (x y : Nat) (h : 3 * x = 3 * y + 1) : False := by omega
 
 theorem combine (x y : Nat) (h1 : x = 3 * y) (h2 : x % 3 = 1) : False := by omega
+
+-- 皮尤論文裡的例子：分數有解，整數沒有
+theorem pugh (x y : Nat) (h1 : 27 ≤ 11 * x + 13 * y) (h2 : 11 * x + 13 * y ≤ 45)
+    (h3 : 7 * x ≤ 9 * y + 4) (h4 : 9 * y ≤ 7 * x + 10) : False := by omega

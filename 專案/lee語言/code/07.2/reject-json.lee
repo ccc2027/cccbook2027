@@ -1,6 +1,6 @@
 -- 7.2 不猜測的前端與AI作者
 -- 給程式讀的錯誤訊息，搭配 07.2/json.sh
--- 應該被拒絕：leec check --json 07.2/reject-json.lee
+-- 應該被拒絕：lee check --json 07.2/reject-json.lee
 
 def f (n : Nat) : Nat := true
 -- error: type mismatch

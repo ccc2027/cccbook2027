@@ -1,0 +1,125 @@
+-- 10.2 1968年正規表示式到可以證明的編碼往返
+-- 一個證明過的正規表示式比對器
+-- 執行：lee run 10.2/verified-matcher.lee
+
+-- 兩個字元相不相同，用編號比較
+instance (a b : Char) : Decidable (a = b) :=
+  if h : a.val = b.val then .isTrue (by cases a; cases b; cases h; rfl)
+  else .isFalse (fun e => h (by rw [e]))
+
+-- 正規表示式：五種組合方式
+inductive Re where
+  | eps                    -- 空字串
+  | none                   -- 什麼都不符合
+  | chr (c : Char)
+  | seq (a b : Re)
+  | alt (a b : Re)
+  | star (a : Re)
+
+-- 意義：哪些字串符合它。這是規格，照課本的定義寫
+inductive Matches : Re → List Char → Prop where
+  | eps : Matches .eps []
+  | chr {c : Char} : Matches (.chr c) [c]
+  | seq {a b : Re} {s t : List Char} : Matches a s → Matches b t → Matches (.seq a b) (s ++ t)
+  | altL {a b : Re} {s : List Char} : Matches a s → Matches (.alt a b) s
+  | altR {a b : Re} {s : List Char} : Matches b s → Matches (.alt a b) s
+  | star0 {a : Re} : Matches (.star a) []
+  | starS {a : Re} {s t : List Char} :
+      Matches a s → Matches (.star a) t → Matches (.star a) (s ++ t)
+
+-- 能不能符合空字串
+def Re.nullable : Re → Bool
+  | .eps => true
+  | .none => false
+  | .chr _ => false
+  | .seq a b => a.nullable && b.nullable
+  | .alt a b => a.nullable || b.nullable
+  | .star _ => true
+
+-- 讀掉一個字之後，剩下的要符合什麼
+def Re.deriv (c : Char) : Re → Re
+  | .eps => .none
+  | .none => .none
+  | .chr d => if c = d then .eps else .none
+  | .seq a b =>
+    if a.nullable then .alt (.seq (a.deriv c) b) (b.deriv c) else .seq (a.deriv c) b
+  | .alt a b => .alt (a.deriv c) (b.deriv c)
+  | .star a => .seq (a.deriv c) (.star a)
+
+def Re.test (r : Re) : List Char → Bool
+  | [] => r.nullable
+  | c :: cs => (r.deriv c).test cs
+
+theorem both_true : (a b : Bool) → (a && b) = true → a = true ∧ b = true
+  | true, true, _ => ⟨rfl, rfl⟩
+  | true, false, h => absurd h Bool.false_ne_true
+  | false, _, h => absurd h Bool.false_ne_true
+
+theorem one_true : (a b : Bool) → (a || b) = true → a = true ∨ b = true
+  | true, _, _ => .inl rfl
+  | false, _, h => .inr h
+
+theorem nullable_sound : (r : Re) → r.nullable = true → Matches r []
+    unfolding List.append
+  | .eps, _ => .eps
+  | .none, h => by simp [Re.nullable] at h
+  | .chr _, h => by simp [Re.nullable] at h
+  | .seq a b, h => by
+    have h' := both_true a.nullable b.nullable h
+    exact Matches.seq (nullable_sound a h'.1) (nullable_sound b h'.2)
+  | .alt a b, h => by
+    rcases one_true a.nullable b.nullable h with h1 | h1
+    · exact .altL (nullable_sound a h1)
+    · exact .altR (nullable_sound b h1)
+  | .star a, _ => .star0
+
+-- 導數接受 s，原本的就接受「c 接上 s」
+theorem deriv_sound (c : Char) : (r : Re) → (s : List Char) →
+    Matches (r.deriv c) s → Matches r (c :: s) unfolding List.append
+  | .eps, s, h => by unfold Re.deriv at h; cases h
+  | .none, s, h => by unfold Re.deriv at h; cases h
+  | .chr d, s, h => by
+    have h' : Matches (if c = d then .eps else .none) s := h
+    by_cases e : c = d
+    · rw [if_pos e] at h'
+      cases h'
+      rw [e]
+      exact .chr
+    · rw [if_neg e] at h'
+      cases h'
+  | .alt a b, s, h => by
+    have h' : Matches (.alt (a.deriv c) (b.deriv c)) s := h
+    cases h' with
+    | altL h1 => exact .altL (deriv_sound c a s h1)
+    | altR h1 => exact .altR (deriv_sound c b s h1)
+  | .star a, s, h => by
+    have h' : Matches (.seq (a.deriv c) (.star a)) s := h
+    cases h' with
+    | seq h1 h2 => exact Matches.starS (deriv_sound c a _ h1) h2
+  | .seq a b, s, h => by
+    have h' : Matches (if a.nullable then .alt (.seq (a.deriv c) b) (b.deriv c)
+        else .seq (a.deriv c) b) s := h
+    cases e : a.nullable with
+    | true =>
+      rw [e] at h'
+      cases h' with
+      | altL h1 =>
+        cases h1 with
+        | seq h2 h3 => exact Matches.seq (deriv_sound c a _ h2) h3
+      | altR h1 => exact Matches.seq (nullable_sound a e) (deriv_sound c b s h1)
+    | false =>
+      rw [e] at h'
+      cases h' with
+      | seq h2 h3 => exact Matches.seq (deriv_sound c a _ h2) h3
+
+-- 結論：程式說「符合」，就真的符合
+theorem test_sound : (r : Re) → (s : List Char) → r.test s = true → Matches r s
+    unfolding Re.test
+  | r, [], h => nullable_sound r h
+  | r, c :: s, h => deriv_sound c r s (test_sound (r.deriv c) s h)
+
+-- 記號：a 或 b，然後任意多個 c
+def r : Re := .seq (.alt (.chr 'a') (.chr 'b')) (.star (.chr 'c'))
+
+#eval ["a", "bccc", "abc", ""].map (fun s => r.test s.toList)
+-- expect: [true, true, false, false]

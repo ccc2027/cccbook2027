@@ -1,6 +1,6 @@
 -- 1.2 1934年到1984年命題即型別的發現
 -- 函數合成，和三段論是同一件事
--- 執行：leec run 01.2/compose.lee
+-- 執行：lee run 01.2/compose.lee
 
 def compose (f : Nat → Nat) (g : Nat → Nat) : Nat → Nat :=
   fun x => g (f x)

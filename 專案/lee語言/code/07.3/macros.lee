@@ -1,6 +1,6 @@
 -- 7.3 巨集與用Lee寫的tactic
 -- 產生式子與 tactic 的巨集
--- 執行：leec run 07.3/macros.lee
+-- 執行：lee run 07.3/macros.lee
 
 import Std.Arith
 

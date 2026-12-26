@@ -1,0 +1,10 @@
+-- 1.1 1901年羅素悖論與型別論的誕生
+-- 不保證終止的定義是封起來的，證明打不開
+-- 應該被拒絕：lee check 01.1/reject-sealed.lee
+
+partial def k : Nat := 3
+
+theorem k_zero : k = 0 := by decide
+-- error: could not evaluate the instance
+
+#eval k

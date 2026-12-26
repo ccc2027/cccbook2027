@@ -1,0 +1,18 @@
+-- 12.3 unsafe與C函數介面
+-- 呼叫 C 函數
+-- 執行：lee run --ffi 12.3/popcount.c 12.3/popcount.lee
+-- ffi: popcount.c
+
+def popLoop : Nat → Nat → Nat
+  | 0, _ => 0
+  | fuel + 1, x => x % 2 + popLoop fuel (x / 2)
+
+@[extern_c "popcount64"]
+def popcount (x : UInt64) : UInt64 := UInt64.ofNat (popLoop 64 x.toNat)
+
+-- 證明看到的是 Lee 的定義
+theorem pop_seven : popLoop 8 7 = 3 unfolding popLoop := rfl
+
+def main : IO Unit := do
+  IO.println (toString (popcount (UInt64.ofNat 255)).toNat)
+-- expect: 8

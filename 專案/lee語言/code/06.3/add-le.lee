@@ -1,6 +1,6 @@
 -- 6.3 借用Lean的定理而不信任Lean
 -- 直接使用 Lean 的定理；兩邊的 ≤ 定義不同，要先架橋
--- 檢查：leec check 06.3/add-le.lee（需要安裝 Lean；通過時只印出 ok）
+-- 檢查：lee check 06.3/add-le.lee（需要安裝 Lean；通過時只印出 ok）
 -- needs: lean
 
 import Lean.Init.Data.Nat.Basic

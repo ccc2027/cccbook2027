@@ -1,0 +1,14 @@
+-- 3.3 依賴型別把長度寫進型別
+-- 第 12 個月（從 0 數起）不存在，證明不出來
+-- 應該被拒絕：lee check 03.3/reject-fin.lee
+
+import Std.Fin
+
+-- 用 Fin n 當索引，就不會越界
+def daysIn (m : Fin 12) : Nat :=
+  [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].getD m.val 0
+
+#eval daysIn ⟨1, by decide⟩
+
+#eval daysIn ⟨12, by decide⟩
+-- error: `decide`: the proposition is false

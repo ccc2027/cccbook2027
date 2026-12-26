@@ -1,0 +1,36 @@
+-- 14.4 1985年FPGA到用Lee寫的合成工具leeda
+-- 紅綠燈：設計、性質與測試在同一個檔案
+-- 檢查：LEE_PATH=~/lee-projects/leeda/src lee check 14.4/light.lee（通過時只印出 ok，表示證明成立）
+-- needs: leeda
+
+import Leeda
+open Leeda
+
+/-- 狀態 0 到 3：南北綠、南北黃、東西綠、東西黃 -/
+def light : Module := Module.build "light" do
+  let car ← input "car" 1                        -- 東西向有車在等
+  let st ← reg "st" 2 0
+  let t ← reg "t" 4 0
+  let green ← wire "green" (~~~(st.bit 0))       -- 目前是某一邊的綠燈
+  let done ← wire "done" (mux green (t === 9) (t === 2))
+  -- 南北綠燈要等到東西有車才結束
+  let go ← wire "go" (done &&& (car ||| ~~~(st === 0)))
+  st <== mux go (st + 1) st
+  t <== select [(go, 0), (done, t)] (t + 1)
+  let ns ← wire "ns" (st === 0)
+  let ew ← wire "ew" (st === 2)
+  output "ns_green" ns
+  output "ew_green" ew
+  always "兩邊不會同時綠燈" (~~~(ns &&& ew))
+  always "計時器不超過 9" (t.leu 9)
+
+def lightTest : Test := Test.build "light" light do
+  expect "ns_green" 1
+  ticks 30                       -- 沒有車，一直維持南北綠燈
+  expect "ns_green" 1
+  poke "car" 1
+  tick
+  expect "ns_green" 0            -- 變黃燈
+  expect "ew_green" 0
+  ticks 3
+  expect "ew_green" 1            -- 三個週期後換東西綠燈

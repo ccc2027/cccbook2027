@@ -1,6 +1,6 @@
 -- 5.1 宇宙與Prop避開1972年的吉拉德悖論
 -- `Type : Type` 會導致矛盾，所以被拒絕
--- 應該被拒絕：leec check 05.1/reject-type-in-type.lee
+-- 應該被拒絕：lee check 05.1/reject-type-in-type.lee
 
 def T : Type := Type
 -- error: type mismatch

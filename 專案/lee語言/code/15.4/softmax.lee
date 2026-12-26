@@ -1,0 +1,17 @@
+-- 15.4 2012年AlexNet到張量編譯器
+-- softmax 是機率分佈，而且整體平移不影響它
+-- 檢查：LEE_PATH=~/lee-projects/leeai/src lee check 15.4/softmax.lee（通過時只印出 ok，表示證明成立）
+-- needs: leeai
+
+import Leeai.Proofs2
+
+open Leeai.Proofs2
+
+/-- 每一項加起來等於 1 -/
+example (e : ExpLike) (xs : List Rat) (h : xs ≠ []) : rsum (softmax e xs) = 1 :=
+  softmax_sum e xs h
+
+/-- 每個分數都加上同一個數，機率不變 -/
+example (e : ExpLike) (c : Rat) (xs : List Rat) (h : xs ≠ []) :
+    softmax e (xs.map (fun x => x + c)) = softmax e xs :=
+  softmax_shift e c xs h

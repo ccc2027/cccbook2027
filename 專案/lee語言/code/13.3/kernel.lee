@@ -1,0 +1,66 @@
+-- 13.3 分頁trap與行程隔離
+-- 由 Lee 決定排程與系統呼叫的小核心
+-- 執行：bash 13.3/kernel.sh
+-- run-by: kernel.sh
+
+import Os.Virt
+import Os.Sched
+import Os.Syscall
+import Compiler.Rv
+
+open Rv
+
+/-- 策略一：下一個輪到誰。C 的核心在每次切換時呼叫它 -/
+@[export_c "lee_schedule"]
+def schedule (cur alive n : UInt64) : UInt64 :=
+  UInt64.ofNat (Sched.next cur.toNat alive.toNat n.toNat)
+
+/-- 策略二：系統呼叫要做什麼。每次 ecall 都由它決定 -/
+@[export_c "lee_syscall"]
+def syscall (task num arg : UInt64) : IO UInt64 := do
+  match Syscall.output num.toNat arg.toNat with
+  | some c => Virt.puts (String.singleton (Char.ofNat c))
+  | none => pure ()
+  pure (UInt64.ofNat (Syscall.decide task.toNat num.toNat arg.toNat).code)
+
+/-- 使用者程式：a7 放呼叫編號，a0 放參數。編號 3 取得自己是誰，1 印字，4 讓出，2 結束 -/
+def user : List Asm := [
+  addi 17 0 3, .ins .ecall,                    -- a0 := 我的編號
+  addi 9 10 65, addi 18 0 3,                   -- s1 := 'A' + 編號，s2 := 3 次
+  .lab 0,
+  addi 10 9 0, addi 17 0 1, .ins .ecall,       -- 印出 s1
+  addi 17 0 4, .ins .ecall,                    -- 讓給別人
+  subi 18 18 1, .br .bne 18 0 0,
+  addi 17 0 2, .ins .ecall]
+
+/-- 搗亂的程式：呼叫不存在的 99 號 -/
+def rogue : List Asm := [addi 17 0 99, .ins .ecall]
+
+@[trusted]
+def store (a : Nat) : List Nat → IO Unit
+  | [] => pure ()
+  | w :: ws => do
+    for (k, d) in [(0, 1), (1, 256), (2, 65536), (3, 16777216)] do
+      Raw.store8 (a + k) (w / d % 256)
+    store (a + 4) ws
+
+/-- 組譯、放進記憶體，登記成一個使用者模式的工作 -/
+@[trusted]
+def start (code : List Asm) : IO Unit := do
+  let words := assemble code
+  let a ← Raw.alloc (4 * words.length + 8)
+  store a words
+  let _ ← Virt.spawn (UInt64.ofNat a) (UInt64.ofNat 0)
+  pure ()
+
+def main : IO Unit := do
+  start user
+  start user
+  start rogue
+  start user
+  let _ ← Virt.runUser (UInt64.ofNat 1000000000)
+  IO.println ""
+  let c ← Virt.taskCause (UInt64.ofNat 2)
+  IO.println s!"2 號工作被殺掉：{c.toNat != 0}"
+-- expect: ABDABDABD
+-- expect: 2 號工作被殺掉：true

@@ -1,0 +1,16 @@
+-- 13.1 2010年RISC-V與可執行的指令集規格
+-- 記憶體的讀寫定理
+-- 檢查：lee check 13.1/memory.lee（通過時只印出 ok，表示證明成立）
+
+import Models.RiscV
+
+open RiscV
+
+-- 讀剛寫的位址，得到剛寫的值
+example (d : Nat) (m : Mem) (a v : Nat) : Mem.get (Mem.set m d a v) d a = v :=
+  Mem.get_set_same d m a v
+
+-- 讀別的位址，不受影響（d 是樹的深度，位址要小於 2 ^ d）
+example (d : Nat) (m : Mem) (a b v : Nat) (ha : a < 2 ^ d) (hb : b < 2 ^ d) (h : ¬(a = b)) :
+    Mem.get (Mem.set m d a v) d b = Mem.get m d b :=
+  Mem.get_set_other d m a b v ha hb h

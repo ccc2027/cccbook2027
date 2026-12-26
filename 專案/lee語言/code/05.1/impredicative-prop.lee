@@ -1,6 +1,6 @@
 -- 5.1 宇宙與Prop避開1972年的吉拉德悖論
 -- `Prop` 是例外：可以包含「對所有 Prop」
--- 檢查：leec check 05.1/impredicative-prop.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 05.1/impredicative-prop.lee（通過時只印出 ok，表示證明成立）
 
 def Refl : Prop := ∀ P : Prop, P → P
 

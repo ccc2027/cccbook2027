@@ -1,0 +1,33 @@
+-- 10.3 1973年Unix管線到網路服務
+-- 合作式執行緒用通道交換訊息，順序是固定的
+-- 執行：lee run 10.3/threads.lee
+
+import Std.Thread
+open Thread
+
+def producer (ch : Chan Nat) : Co Unit := do
+  for i in [1, 2, 3] do
+    io (IO.println s!"送出 {i}")
+    ch.send i
+    Thread.yield
+  ch.close
+
+partial def consumer (ch : Chan Nat) (sum : Nat) : Co Unit := do
+  match ← ch.recv? with
+  | some n => do
+    io (IO.println s!"收到 {n}")
+    consumer ch (sum + n)
+  | none => io (IO.println s!"總和 {sum}")
+
+def main : IO Unit := Thread.run do
+  let ch ← Chan.new
+  spawn (producer ch)
+  consumer ch 0
+
+-- expect: 送出 1
+-- expect: 收到 1
+-- expect: 送出 2
+-- expect: 收到 2
+-- expect: 送出 3
+-- expect: 收到 3
+-- expect: 總和 6

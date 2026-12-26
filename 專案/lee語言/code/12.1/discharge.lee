@@ -1,0 +1,25 @@
+-- 12.1 1969年霍爾邏輯與合約
+-- 三種滿足前置條件的方式
+-- 執行：lee run 12.1/discharge.lee
+
+import Std.Arith
+
+def pred' (n : Nat) : Nat
+    requires h : 0 < n
+    ensures result + 1 = n := n - 1
+
+-- if 的條件成為可用的假設
+def safePred (n : Nat) : Nat := if h : 0 < n then pred' n else 0
+
+-- 常數：直接算
+def nine : Nat := pred' 10
+
+-- 從自己的前提推出來
+def predSucc (n : Nat) (hn : 2 ≤ n) : Nat := pred' (n - 1)
+
+#eval nine
+#eval safePred 0
+#eval predSucc 5 (by decide)
+-- expect: 9
+-- expect: 0
+-- expect: 3

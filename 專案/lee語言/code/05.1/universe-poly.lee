@@ -1,6 +1,6 @@
 -- 5.1 宇宙與Prop避開1972年的吉拉德悖論
 -- 一個定義適用於每一層宇宙
--- 執行：leec run 05.1/universe-poly.lee
+-- 執行：lee run 05.1/universe-poly.lee
 
 def twice {α : Type u} (f : α → α) (x : α) : α := f (f x)
 

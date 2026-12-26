@@ -1,0 +1,19 @@
+-- 10.1 1953年雜湊表到1962年AVL樹的集合型別
+-- 雜湊表：查詢、更新、走訪
+-- 執行：lee run 10.1/inventory.lee
+
+import Std.HashMap
+
+def stock : HashMap String Nat :=
+  HashMap.ofList [("蘋果", 3), ("香蕉", 5)]
+
+-- alter 收到舊值（可能沒有），回傳新值（none 表示刪除）
+def add (m : HashMap String Nat) (item : String) (n : Nat) : HashMap String Nat :=
+  m.alter item (fun old => some (old.getD 0 + n))
+
+#eval (add (add stock "蘋果" 4) "芒果" 1).getD "蘋果" 0
+#eval stock.get? "芒果"
+#eval stock.size
+-- expect: 7
+-- expect: none
+-- expect: 2

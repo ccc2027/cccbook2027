@@ -1,6 +1,6 @@
 -- 5.2 歸納型別與遞迴子
 -- 且、或、相等都不是內建的，可以自己定義一份
--- 檢查：leec check 05.2/my-logic.lee（通過時只印出 ok，表示證明成立）
+-- 檢查：lee check 05.2/my-logic.lee（通過時只印出 ok，表示證明成立）
 
 inductive MyAnd (a b : Prop) : Prop where
   | intro (ha : a) (hb : b)

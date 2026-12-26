@@ -1,6 +1,6 @@
 -- 9.1 2018年量化型別論與抹除
 -- 索引在 `.ir` 裡還看得到
--- 執行：leec run 09.1/vec-sum.lee
+-- 執行：lee run 09.1/vec-sum.lee
 
 inductive Vec (α : Type) : Nat → Type where
   | nil  : Vec α 0
